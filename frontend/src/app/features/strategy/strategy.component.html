@@ -1,0 +1,66 @@
+<app-page-container title="Strategy Management" subtitle="Monitor and configure the strategies the backend evaluates — no trading logic runs here.">
+  <div page-toolbar>
+    <app-strategy-toolbar
+      [strategies]="strategyService.strategies()"
+      [recentSearches]="preferences.recentSearches()"
+      [filters]="preferences.filters()"
+      [refreshing]="strategyService.loading()"
+      (filtersChanged)="onFiltersChanged($event)"
+      (searchRecorded)="onSearchRecorded($event)"
+      (refreshClicked)="onRefresh()"
+    />
+  </div>
+
+  @if (strategyService.error()) {
+    <app-error-state [message]="strategyService.error()!" (retry)="onRefresh()" />
+  } @else {
+    <div class="row g-3">
+      <div class="col-12 col-lg-3">
+        <app-strategy-category-list
+          [strategies]="strategyService.strategies()"
+          [favoriteNames]="preferences.favoriteNames()"
+          [selectedGroup]="selectedGroup()"
+          [selectedCategory]="selectedCategory()"
+          [selectedName]="strategyService.selectedName()"
+          (groupSelected)="onGroupSelected($event)"
+          (categorySelected)="onCategorySelected($event)"
+          (favoriteSelected)="onRowSelected($event)"
+        />
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <app-strategy-table
+          [strategies]="filteredStrategies()"
+          [favoriteNames]="preferences.favoriteNames()"
+          [selectedName]="strategyService.selectedName()"
+          [loading]="strategyService.loading()"
+          [pendingActions]="strategyService.pendingActions()"
+          (rowSelected)="onRowSelected($event)"
+          (favoriteToggled)="onFavoriteToggled($event)"
+          (enableClicked)="onEnable($event)"
+          (disableClicked)="onDisable($event)"
+          (pauseClicked)="onPause($event)"
+          (resumeClicked)="onResume($event)"
+        />
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <app-strategy-detail-panel
+          [strategy]="strategyService.selectedStrategy()"
+          [statistics]="strategyService.statistics()"
+          [statisticsLoading]="strategyService.statisticsLoading()"
+          [signals]="strategyService.recentSignals()"
+          [signalsLoading]="strategyService.signalsLoading()"
+          [pendingActions]="strategyService.pendingActions()"
+          [refreshLoading]="strategyService.loading()"
+          (enableClicked)="onSelectedEnable()"
+          (disableClicked)="onSelectedDisable()"
+          (pauseClicked)="onSelectedPause()"
+          (resumeClicked)="onSelectedResume()"
+          (refreshClicked)="onRefresh()"
+          (configSaved)="onConfigSaved($event)"
+        />
+      </div>
+    </div>
+  }
+</app-page-container>

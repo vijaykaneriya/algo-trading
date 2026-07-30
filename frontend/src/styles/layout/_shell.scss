@@ -1,0 +1,77 @@
+// styles/layout/_shell.scss
+//
+// The application shell's structural grid — header, sidebar, content,
+// footer. Component-level SCSS (AppShellComponent et al.) styles
+// individual regions; this file only owns the overall layout mechanics
+// so it's defined once, not duplicated per component.
+//
+// Exposed as real CSS custom properties (not SCSS $variables) because
+// component-level .scss files (header/footer/sidebar) are compiled as
+// separate stylesheets and need these values at runtime, not just here
+// — e.g. sidebar.component.scss's mobile-overlay positioning reads
+// var(--app-header-height) directly. Pixel values mirror
+// core/constants/layout.constants.ts's LAYOUT_CONSTANTS exactly — kept
+// in sync by hand (no build-time link between TS and SCSS).
+
+:root {
+  --app-header-height: 56px;
+  --app-footer-height: 40px;
+  --app-sidebar-width-expanded: 260px;
+  --app-sidebar-width-collapsed: 72px;
+}
+
+$app-sidebar-transition: width 0.2s ease-in-out;
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--app-shell-bg);
+}
+
+.app-shell__header {
+  height: var(--app-header-height);
+  flex: 0 0 auto;
+  z-index: 1030; // above sidebar/content, below Bootstrap modals (1055+)
+}
+
+.app-shell__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0; // let children scroll independently instead of growing the page
+}
+
+.app-shell__sidebar {
+  flex: 0 0 auto;
+  width: var(--app-sidebar-width-expanded);
+  transition: $app-sidebar-transition;
+  overflow: hidden;
+
+  &.is-collapsed {
+    width: var(--app-sidebar-width-collapsed);
+  }
+
+  &.is-mobile-hidden {
+    width: 0;
+  }
+}
+
+.app-shell__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.app-shell__footer {
+  height: var(--app-footer-height);
+  flex: 0 0 auto;
+}
+
+.app-shell__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1020;
+}

@@ -1,0 +1,67 @@
+<app-card title="Strategies">
+  <div class="list-group list-group-flush mb-3">
+    <button
+      type="button"
+      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+      [class.active]="selectedGroup() === 'all'"
+      (click)="groupSelected.emit('all')"
+    >
+      All Strategies <app-badge variant="secondary" pill>{{ totalCount() }}</app-badge>
+    </button>
+    <button
+      type="button"
+      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+      [class.active]="selectedGroup() === 'active'"
+      (click)="groupSelected.emit('active')"
+    >
+      Active <app-badge variant="success" pill>{{ activeCount() }}</app-badge>
+    </button>
+    <button
+      type="button"
+      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+      [class.active]="selectedGroup() === 'disabled'"
+      (click)="groupSelected.emit('disabled')"
+    >
+      Disabled <app-badge variant="secondary" pill>{{ disabledCount() }}</app-badge>
+    </button>
+    <button
+      type="button"
+      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+      [class.active]="selectedGroup() === 'favorites'"
+      (click)="groupSelected.emit('favorites')"
+    >
+      Favorites <app-badge variant="warning" pill>{{ favoriteStrategies().length }}</app-badge>
+    </button>
+  </div>
+
+  @if (favoriteStrategies().length > 0) {
+    <h6 class="text-body-secondary text-uppercase small mb-2">Favorite Strategies</h6>
+    <div class="list-group list-group-flush mb-3">
+      @for (strategy of favoriteStrategies(); track strategy.id) {
+        <app-strategy-card [strategy]="strategy" [selected]="selectedName() === strategy.name" (cardClicked)="favoriteSelected.emit(strategy.name)" />
+      }
+    </div>
+  }
+
+  <h6 class="text-body-secondary text-uppercase small mb-2">Categories</h6>
+  <div class="list-group list-group-flush">
+    <button
+      type="button"
+      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+      [class.active]="selectedCategory() === null"
+      (click)="categorySelected.emit(null)"
+    >
+      All Categories
+    </button>
+    @for (item of categories(); track item.category) {
+      <button
+        type="button"
+        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+        [class.active]="selectedCategory() === item.category"
+        (click)="categorySelected.emit(item.category)"
+      >
+        {{ item.category }} <app-badge variant="secondary" pill>{{ item.count }}</app-badge>
+      </button>
+    }
+  </div>
+</app-card>

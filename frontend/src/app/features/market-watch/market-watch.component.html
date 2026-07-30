@@ -1,0 +1,66 @@
+<app-page-container title="Market Watch" subtitle="Live instrument watchlist and quotes">
+  <div page-header-actions class="d-flex align-items-center gap-2">
+    <app-market-status-badge [session]="marketWatch.session()?.session ?? null" />
+    <app-connection-status-indicator />
+  </div>
+
+  <div page-toolbar class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <app-search-bar
+      [instruments]="marketWatch.instruments()"
+      [recentSearches]="watchlist.recentSearches()"
+      (filtersChanged)="onFiltersChanged($event)"
+      (searchRecorded)="onSearchRecorded($event)"
+    />
+    <div class="d-flex align-items-center gap-2">
+      @if (marketWatch.lastRefreshedAt(); as lastRefreshed) {
+        <span class="text-body-secondary small">Updated {{ lastRefreshed | relativeTime }}</span>
+      }
+      <app-button variant="outline-secondary" size="sm" [loading]="marketWatch.loading()" (clicked)="onRefresh()">
+        <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Refresh
+      </app-button>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-3">
+      <app-watchlist-panel
+        [watchlists]="watchlist.watchlists()"
+        [favoriteKeys]="watchlist.favoriteKeys()"
+        [recentlyViewed]="watchlist.recentlyViewed()"
+        [instruments]="marketWatch.instruments()"
+        [activeWatchlistId]="activeWatchlistId()"
+        (allInstrumentsSelected)="onAllInstrumentsSelected()"
+        (watchlistSelected)="onWatchlistSelected($event)"
+        (watchlistCreated)="onWatchlistCreated($event)"
+        (watchlistDeleted)="onWatchlistDeleted($event)"
+        (watchlistPinToggled)="onWatchlistPinToggled($event)"
+        (instrumentSelected)="onRowSelected($event)"
+      />
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <app-instrument-table
+        [instruments]="filteredInstruments()"
+        [loading]="marketWatch.loading() && marketWatch.instrumentCount() === 0"
+        [failed]="marketWatch.failedSections().has('instruments')"
+        [favoriteKeys]="watchlist.favoriteKeys()"
+        [selectedKey]="watchlist.selectedKey()"
+        (rowSelected)="onRowSelected($event)"
+        (favoriteToggled)="onFavoriteToggled($event)"
+        (retry)="onRefresh()"
+      />
+    </div>
+
+    <div class="col-12 col-lg-3">
+      <app-instrument-detail
+        [instrument]="selectedInstrument()"
+        [isFavorite]="selectedIsFavorite()"
+        [inActiveWatchlist]="selectedInWatchlist()"
+        [activeWatchlistName]="targetWatchlistName()"
+        (favoriteToggled)="onSelectedFavoriteToggled()"
+        (addToWatchlist)="onAddToWatchlist()"
+        (removeFromWatchlist)="onRemoveFromWatchlist()"
+      />
+    </div>
+  </div>
+</app-page-container>

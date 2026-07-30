@@ -1,0 +1,25 @@
+// styles/utilities/_responsive.scss
+//
+// Breakpoint mixins mirroring Bootstrap's own grid breakpoints (and
+// core/constants/layout.constants.ts's LAYOUT_BREAKPOINTS, kept in sync
+// by hand — there's no build-time link between SCSS and TS constants).
+// Prefer Bootstrap's responsive utility classes in templates; use these
+// only inside component SCSS that needs a real media query.
+
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+$breakpoint-xl: 1200px;
+$breakpoint-xxl: 1400px;
+
+@mixin up($breakpoint) {
+  @media (min-width: $breakpoint) {
+    @content;
+  }
+}
+
+@mixin down($breakpoint) {
+  @media (max-width: ($breakpoint - 0.02px)) {
+    @content;
+  }
+}

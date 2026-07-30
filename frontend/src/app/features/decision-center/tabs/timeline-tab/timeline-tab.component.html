@@ -1,0 +1,25 @@
+<div class="alert alert-warning small mb-3">
+  <i class="bi bi-exclamation-triangle me-1"></i>
+  Reconstructed from independent, uncorrelated systems using time-proximity guesses — not an authoritative decision audit trail.
+</div>
+
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="3" />
+} @else {
+  <ol class="list-unstyled mb-0">
+    @for (entry of entries(); track entry.kind + entry.timestamp.toISOString()) {
+      <li class="d-flex gap-2 mb-3">
+        <i class="bi {{ iconFor(entry.kind) }} fs-5 text-body-secondary flex-shrink-0"></i>
+        <div>
+          <div class="fw-semibold">{{ entry.label }}</div>
+          <div class="small text-body-secondary">
+            {{ entry.timestamp | relativeTime }}
+            @if (entry.matchType !== 'not-attempted') {
+              · <span class="fst-italic">{{ entry.matchType }} match</span>
+            }
+          </div>
+        </div>
+      </li>
+    }
+  </ol>
+}

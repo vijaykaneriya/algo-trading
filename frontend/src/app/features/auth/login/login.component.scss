@@ -1,0 +1,17 @@
+.login-page {
+  min-height: 100vh;
+  background-color: var(--app-shell-bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 26rem;
+  background-color: var(--app-surface-bg);
+  border-color: var(--app-border-color);
+}
+
+.login-page__logo {
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--bs-primary);
+}

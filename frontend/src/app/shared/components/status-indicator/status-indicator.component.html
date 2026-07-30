@@ -1,0 +1,8 @@
+<span class="status-indicator d-inline-flex align-items-center gap-2">
+  <span
+    class="status-indicator__dot"
+    [class.status-indicator__dot--pulse]="pulse()"
+    [attr.data-tone]="tone()"
+  ></span>
+  <span class="status-indicator__label">{{ label() }}</span>
+</span>

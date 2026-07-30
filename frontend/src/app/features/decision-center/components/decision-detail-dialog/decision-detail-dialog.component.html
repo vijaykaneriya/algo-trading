@@ -1,0 +1,65 @@
+@if (decision(); as d) {
+  <div class="modal-backdrop show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-label="Decision detail">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ d.instrument }} · {{ d.strategyName }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+        </div>
+
+        <div class="modal-body">
+          <ul class="nav nav-tabs mb-3" role="tablist">
+            @for (tab of tabs; track tab.id) {
+              <li class="nav-item" role="presentation">
+                <button
+                  type="button"
+                  class="nav-link"
+                  [class.active]="activeTab() === tab.id"
+                  role="tab"
+                  [attr.aria-selected]="activeTab() === tab.id"
+                  (click)="selectTab(tab.id)"
+                >
+                  <i class="bi {{ tab.icon }} me-1"></i>{{ tab.label }}
+                </button>
+              </li>
+            }
+          </ul>
+
+          <div role="tabpanel">
+            @switch (activeTab()) {
+              @case ('overview') {
+                <app-overview-tab [decision]="d" />
+              }
+              @case ('details') {
+                <app-decision-details-tab [decision]="d" [config]="config()" />
+              }
+              @case ('strategy') {
+                <app-strategy-tab [strategyName]="d.strategyName" [strategy]="strategySnapshot()" [loading]="strategySnapshotLoading()" />
+              }
+              @case ('risk') {
+                <app-risk-evaluation-tab [correlation]="correlatedRisk()" [loading]="riskLoading()" (recheckClicked)="riskRecheckClicked.emit()" />
+              }
+              @case ('execution') {
+                <app-execution-readiness-tab
+                  [correlation]="correlatedExecution()"
+                  [loading]="executionLoading()"
+                  (recheckClicked)="executionRecheckClicked.emit()"
+                />
+              }
+              @case ('audit') {
+                <app-audit-trail-tab [entries]="auditEntries()" [loading]="auditLoading()" />
+              }
+              @case ('logs') {
+                <app-logs-tab />
+              }
+              @case ('timeline') {
+                <app-timeline-tab [entries]="timelineEntries()" [loading]="riskLoading() || executionLoading()" />
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

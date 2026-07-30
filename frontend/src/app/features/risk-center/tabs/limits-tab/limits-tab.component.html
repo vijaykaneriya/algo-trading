@@ -1,0 +1,55 @@
+@if (limits(); as l) {
+  <div class="alert" [class.alert-warning]="l.isStale" [class.alert-secondary]="!l.isStale">
+    <i class="bi" [class.bi-exclamation-triangle]="l.isStale" [class.bi-info-circle]="!l.isStale"></i>
+    This is a <strong>cached snapshot</strong> from the most recent trade validation, not a live figure.
+    @if (l.isStale) {
+      <strong>It is marked stale.</strong>
+    }
+    Snapshot taken: {{ l.snapshotTimestamp | relativeTime }}.
+  </div>
+
+  <dl class="row mb-4">
+    <dt class="col-sm-4">Remaining Daily Loss</dt>
+    <dd class="col-sm-8">{{ l.remainingDailyLoss }}</dd>
+
+    <dt class="col-sm-4">Remaining Daily Trades</dt>
+    <dd class="col-sm-8">{{ l.remainingDailyTrades }}</dd>
+
+    <dt class="col-sm-4">Remaining Open Positions</dt>
+    <dd class="col-sm-8">{{ l.remainingOpenPositions }}</dd>
+
+    <dt class="col-sm-4">Remaining Margin</dt>
+    <dd class="col-sm-8">{{ l.remainingMargin }}</dd>
+
+    <dt class="col-sm-4">Portfolio Exposure</dt>
+    <dd class="col-sm-8">{{ l.portfolioExposurePercent | percentageFormat: 1 }}</dd>
+
+    <dt class="col-sm-4">Consecutive Losses / Wins</dt>
+    <dd class="col-sm-8">{{ l.consecutiveLosses }} / {{ l.consecutiveWins }}</dd>
+  </dl>
+} @else {
+  <div class="alert alert-secondary small">
+    <i class="bi bi-info-circle me-1"></i>
+    No <code>risk/limits</code> snapshot exists yet — no trade has been validated since the backend last started.
+  </div>
+}
+
+@if (config(); as cfg) {
+  <h6>Configured Limits <span class="small text-body-secondary fw-normal">(for context — the operator compares, this page never does)</span></h6>
+  <dl class="row mb-0">
+    <dt class="col-sm-4">Max Daily Loss</dt>
+    <dd class="col-sm-8">{{ cfg.maxDailyLoss }}</dd>
+
+    <dt class="col-sm-4">Max Daily Trades</dt>
+    <dd class="col-sm-8">{{ cfg.maxDailyTrades }}</dd>
+
+    <dt class="col-sm-4">Max Open Positions</dt>
+    <dd class="col-sm-8">{{ cfg.maxOpenPositions }}</dd>
+
+    <dt class="col-sm-4">Max Portfolio Exposure</dt>
+    <dd class="col-sm-8">{{ cfg.maxPortfolioExposurePercent | percentageFormat: 0 }}</dd>
+
+    <dt class="col-sm-4">Max Consecutive Losses / Wins</dt>
+    <dd class="col-sm-8">{{ cfg.maxConsecutiveLosses }} / {{ cfg.maxConsecutiveWins }}</dd>
+  </dl>
+}

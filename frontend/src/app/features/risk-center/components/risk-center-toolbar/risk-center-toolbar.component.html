@@ -1,0 +1,29 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <input
+    type="search"
+    class="form-control form-control-sm"
+    style="min-width: 200px;"
+    placeholder="Search rule, reason…"
+    aria-label="Search violations"
+    [value]="queryText()"
+    (input)="onSearchInput($event)"
+  />
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by rule" (change)="onRuleChange($event)">
+    <option value="" [selected]="filters().rule === null">All Rules</option>
+    @for (rule of rules(); track rule) {
+      <option [value]="rule" [selected]="filters().rule === rule">{{ rule }}</option>
+    }
+  </select>
+
+  @if (hasActiveFilters()) {
+    <app-button variant="outline-secondary" size="sm" (clicked)="resetFilters()">Reset Filters</app-button>
+  }
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <app-badge variant="info" pill>{{ resultCount() }} shown</app-badge>
+    <app-button variant="outline-secondary" size="sm" (clicked)="exportClicked.emit()">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </app-button>
+  </div>
+</div>

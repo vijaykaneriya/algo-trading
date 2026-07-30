@@ -1,0 +1,38 @@
+// styles/utilities/_mixins.scss — reusable SCSS mixins. Prefer a
+// Bootstrap utility class in a template over one of these; reach for a
+// mixin only for something a class can't express (e.g. multi-line
+// truncation, a repeated custom transition).
+
+@mixin text-truncate-lines($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin smooth-transition($properties: all, $duration: 0.2s, $easing: ease-in-out) {
+  transition: $properties $duration $easing;
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+  }
+}
+
+@mixin custom-scrollbar($width: 6px) {
+  &::-webkit-scrollbar {
+    width: $width;
+    height: $width;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--bs-secondary-bg-subtle);
+    border-radius: $width;
+  }
+}

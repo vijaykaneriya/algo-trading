@@ -1,0 +1,31 @@
+<app-card title="Quick Actions">
+  <div class="d-flex flex-wrap gap-2">
+    <app-button variant="success" size="sm" [disabled]="!canEnable()" [loading]="enableLoading()" (clicked)="enableClicked.emit()">
+      <i class="bi bi-play-fill me-1"></i>Enable
+    </app-button>
+    <app-button variant="outline-secondary" size="sm" [disabled]="!canDisable()" [loading]="disableLoading()" (clicked)="disableClicked.emit()">
+      <i class="bi bi-slash-circle me-1"></i>Disable
+    </app-button>
+    <app-button variant="warning" size="sm" [disabled]="!canPause()" [loading]="pauseLoading()" (clicked)="pauseClicked.emit()">
+      <i class="bi bi-pause-fill me-1"></i>Pause
+    </app-button>
+    <app-button variant="outline-primary" size="sm" [disabled]="!canResume()" [loading]="resumeLoading()" (clicked)="resumeClicked.emit()">
+      <i class="bi bi-play-circle me-1"></i>Resume
+    </app-button>
+    <app-button variant="outline-secondary" size="sm" [loading]="refreshLoading()" (clicked)="refreshClicked.emit()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </app-button>
+  </div>
+
+  <hr />
+
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <app-button variant="outline-secondary" size="sm" [disabled]="true">Open Scanner Result</app-button>
+    <app-info-icon text="Coming once the Market Scanner module is built — no scanner route exists yet." />
+
+    <app-button variant="outline-secondary" size="sm" [disabled]="true">View Decision</app-button>
+    <app-button variant="outline-secondary" size="sm" [disabled]="true">View Orders</app-button>
+    <app-button variant="outline-secondary" size="sm" [disabled]="true">View Trades</app-button>
+    <app-info-icon text="Coming with the Decision Center / Order Management / Trade Management modules." />
+  </div>
+</app-card>

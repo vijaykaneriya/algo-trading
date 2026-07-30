@@ -1,0 +1,190 @@
+<app-page-container title="Dashboard" subtitle="Operational status of the trading platform">
+  <div page-toolbar>
+    <app-dashboard-toolbar
+      [loading]="dashboard.loading()"
+      [lastRefreshedAt]="dashboard.lastRefreshedAt()"
+      [autoRefreshEnabled]="dashboard.autoRefreshEnabled()"
+      [refreshIntervalMs]="dashboard.refreshIntervalMs()"
+      (refreshClicked)="onRefresh()"
+      (autoRefreshToggled)="onAutoRefreshToggled($event)"
+      (intervalChanged)="onIntervalChanged($event)"
+    />
+    <app-trading-mode-switch
+      [currentMode]="dashboard.brokerMode()?.mode ?? null"
+      [disabled]="!canSwitchTradingMode()"
+      [loading]="dashboard.tradingModeLoading()"
+      (modeChangeConfirmed)="onTradingModeChangeConfirmed($event)"
+    />
+  </div>
+
+  <!-- Row 1: top-level status -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-1">
+    <div class="col">
+      <app-status-card
+        icon="bi-cpu"
+        title="Application Status"
+        [statusLabel]="appStatusLabel()"
+        [tone]="appStatusTone()"
+        [detail]="appStatusDetail()"
+        infoText="Lifecycle state of the Trading Orchestrator (READY, RUNNING, PAUSED, STOPPED, etc.)."
+      />
+    </div>
+    <div class="col">
+      <app-status-card
+        icon="bi-bank"
+        title="Broker Status"
+        [statusLabel]="brokerStatusLabel()"
+        [tone]="brokerStatusTone()"
+        infoText="Whether the currently active broker (PAPER or LIVE) reports an open session."
+      />
+    </div>
+    <div class="col">
+      <app-status-card
+        icon="bi-broadcast"
+        title="Market Status"
+        [statusLabel]="marketStatusLabel()"
+        [tone]="marketStatusTone()"
+        infoText="Connection state of the live market data feed."
+      />
+    </div>
+    <div class="col">
+      <app-status-card
+        icon="bi-clock"
+        title="Trading Session"
+        [statusLabel]="tradingSessionText()"
+        [tone]="tradingSessionTone()"
+        infoText="Current phase of the trading day (pre-market, active, square-off, etc.), derived from the Market Context Engine."
+      />
+    </div>
+    <div class="col">
+      <app-status-card
+        icon="bi-diagram-3"
+        title="Engine Status"
+        [statusLabel]="engineSummary().label"
+        [tone]="engineTone()"
+        [detail]="engineSummary().detail"
+        infoText="How many of the orchestrator's monitors (instrument, scanner, context, order, trade, decision) are currently running."
+      />
+    </div>
+  </div>
+
+  <!-- Row 2: today's P&L / margin -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-6 g-3 mb-1">
+    <div class="col">
+      <app-metric-card icon="bi-graph-up-arrow" label="Today's P&amp;L" [value]="netPnl()" format="currency" [tone]="netPnlTone()" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-wallet2" label="Available Margin" [value]="availableMargin()" format="currency" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-lock" label="Used Margin" [value]="usedMargin()" format="currency" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-check-circle" label="Realised P&amp;L" [value]="realisedPnl()" format="currency" [tone]="realisedPnlTone()" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-hourglass-split" label="Unrealised P&amp;L" [value]="unrealisedPnl()" format="currency" [tone]="unrealisedPnlTone()" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-receipt" label="Today's Orders" [value]="todaysOrdersCount()" format="number" />
+    </div>
+  </div>
+
+  <!-- Row 3: positions / orders breakdown -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-3">
+    <div class="col">
+      <app-metric-card icon="bi-bullseye" label="Open Positions" [value]="openPositionsCount()" format="number" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-activity" label="Active Trades" [value]="activeTradesCount()" format="number" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-hourglass" label="Pending Orders" [value]="dashboard.pendingOrdersCount()" format="number" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-x-circle" label="Rejected Orders" [value]="dashboard.rejectedOrdersCount()" format="number" tone="danger" />
+    </div>
+    <div class="col">
+      <app-metric-card icon="bi-check2-all" label="Completed Orders" [value]="dashboard.completedOrdersCount()" format="number" tone="success" />
+    </div>
+  </div>
+
+  <!-- Row 4: recent activity -->
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-lg-6">
+      <app-recent-trades
+        [trades]="dashboard.recentTrades()"
+        [loading]="dashboard.loading() && dashboard.recentTrades().length === 0"
+        [failed]="dashboard.failedSections().has('recentTrades')"
+        (retry)="onRefresh()"
+      />
+    </div>
+    <div class="col-12 col-lg-6">
+      <app-recent-orders
+        [orders]="dashboard.recentOrders()"
+        [loading]="dashboard.loading() && dashboard.recentOrders().length === 0"
+        [failed]="dashboard.failedSections().has('recentOrders')"
+        (retry)="onRefresh()"
+      />
+    </div>
+  </div>
+
+  <!-- Row 5: recent events -->
+  <div class="row g-3 mb-3">
+    <div class="col-12">
+      <app-recent-events
+        [events]="dashboard.recentEvents()"
+        [loading]="dashboard.loading() && dashboard.recentEvents().length === 0"
+        [failed]="dashboard.failedSections().has('recentEvents')"
+        (retry)="onRefresh()"
+      />
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="row g-3 mb-3">
+    <div class="col-12">
+      <app-quick-actions
+        [orchestratorState]="dashboard.orchestratorStatus()?.state ?? null"
+        [marketConnectionState]="dashboard.marketStatus()?.state ?? null"
+        [refreshLoading]="dashboard.loading()"
+        [pauseResumeLoading]="dashboard.pauseResumeLoading()"
+        [startStopLoading]="dashboard.startStopLoading()"
+        [marketActionLoading]="dashboard.marketActionLoading()"
+        [contextRefreshLoading]="dashboard.contextRefreshLoading()"
+        (refreshClicked)="onRefresh()"
+        (pauseClicked)="onPause()"
+        (resumeClicked)="onResume()"
+        (startClicked)="onStart()"
+        (stopClicked)="onStop()"
+        (connectMarketClicked)="onConnectMarket()"
+        (disconnectMarketClicked)="onDisconnectMarket()"
+        (refreshContextClicked)="onRefreshContext()"
+      />
+    </div>
+  </div>
+
+  <!-- Row 6: system health -->
+  <div class="row g-3 mb-3">
+    <div class="col-12">
+      <app-system-health [health]="dashboard.orchestratorHealth()" [backendReachable]="!dashboard.failedSections().has('orchestratorHealth')" />
+    </div>
+  </div>
+
+  <!-- Charts (minimal, per spec) -->
+  <div class="row g-3">
+    <div class="col-12 col-lg-4">
+      <app-pnl-trend-chart [trades]="dashboard.recentTrades()" />
+    </div>
+    <div class="col-12 col-lg-4">
+      <app-trade-distribution-chart [winningTrades]="dashboard.pnl()?.winning_trades ?? 0" [losingTrades]="dashboard.pnl()?.losing_trades ?? 0" />
+    </div>
+    <div class="col-12 col-lg-4">
+      <app-order-status-chart
+        [pendingCount]="dashboard.pendingOrdersCount()"
+        [rejectedCount]="dashboard.rejectedOrdersCount()"
+        [completedCount]="dashboard.completedOrdersCount()"
+      />
+    </div>
+  </div>
+</app-page-container>

@@ -1,0 +1,22 @@
+<div class="alert alert-warning small mb-3">
+  <i class="bi bi-exclamation-triangle me-1"></i>
+  Reconstructed from `placed_at` plus a best-effort in-memory execution match — not an authoritative decision/order
+  audit trail. Entries marked "best-effort" come from the same exact-`broker_order_id` correlation as the Execution tab.
+</div>
+
+<ol class="list-unstyled mb-0">
+  @for (point of points(); track point.label) {
+    <li class="d-flex gap-2 mb-3">
+      <i class="bi" [class.bi-check-circle]="!point.bestEffort" [class.bi-question-circle]="point.bestEffort"></i>
+      <div>
+        <div class="fw-semibold">
+          {{ point.label }}
+          @if (point.bestEffort) {
+            <span class="badge text-bg-light border ms-1">best-effort</span>
+          }
+        </div>
+        <div class="small text-body-secondary">{{ point.timestamp | relativeTime }}</div>
+      </div>
+    </li>
+  }
+</ol>

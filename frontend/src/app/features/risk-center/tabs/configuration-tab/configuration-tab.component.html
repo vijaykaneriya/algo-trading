@@ -1,0 +1,207 @@
+<div class="alert alert-danger small mb-3">
+  <i class="bi bi-exclamation-triangle me-1"></i>
+  Changes here take effect <strong>immediately</strong> on the live risk engine — there is no dry-run, staging, or
+  rollback. This action is also <strong>not recorded in the audit trail</strong> (<code>POST /risk/config</code>
+  never calls the audit service). Double-check every value before saving.
+</div>
+
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="2rem" [count]="6" />
+} @else {
+  <form [formGroup]="form">
+    <fieldset class="mb-4">
+      <legend class="h6">Position &amp; Trade Limits</legend>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small" for="maxOpenPositions">Max Open Positions</label>
+          <input id="maxOpenPositions" type="number" class="form-control form-control-sm" formControlName="maxOpenPositions" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxQuantity">Max Quantity</label>
+          <input id="maxQuantity" type="number" class="form-control form-control-sm" formControlName="maxQuantity" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="cooldownMinutes">Cooldown Minutes</label>
+          <input id="cooldownMinutes" type="number" class="form-control form-control-sm" formControlName="cooldownMinutes" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxDailyTrades">Max Daily Trades</label>
+          <input id="maxDailyTrades" type="number" class="form-control form-control-sm" formControlName="maxDailyTrades" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxOpenOrders">Max Open Orders</label>
+          <input id="maxOpenOrders" type="number" class="form-control form-control-sm" formControlName="maxOpenOrders" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxLots">Max Lots</label>
+          <input id="maxLots" type="number" class="form-control form-control-sm" formControlName="maxLots" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxCapitalPerTrade">Max Capital Per Trade</label>
+          <input id="maxCapitalPerTrade" type="number" class="form-control form-control-sm" formControlName="maxCapitalPerTrade" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxRiskPerTradePercent">Max Risk Per Trade %</label>
+          <input id="maxRiskPerTradePercent" type="number" class="form-control form-control-sm" formControlName="maxRiskPerTradePercent" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6">Daily Loss &amp; Drawdown</legend>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small" for="maxDailyLoss">Max Daily Loss</label>
+          <input id="maxDailyLoss" type="number" class="form-control form-control-sm" formControlName="maxDailyLoss" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small" for="maxDailyProfit">Max Daily Profit</label>
+          <input id="maxDailyProfit" type="number" class="form-control form-control-sm" formControlName="maxDailyProfit" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small" for="maxDrawdownPercent">Max Drawdown %</label>
+          <input id="maxDrawdownPercent" type="number" class="form-control form-control-sm" formControlName="maxDrawdownPercent" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6">Trading Hours &amp; Days</legend>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small" for="tradingHoursStart">Trading Hours Start</label>
+          <input id="tradingHoursStart" type="text" placeholder="HH:MM:SS" class="form-control form-control-sm" formControlName="tradingHoursStart" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="tradingHoursEnd">Trading Hours End</label>
+          <input id="tradingHoursEnd" type="text" placeholder="HH:MM:SS" class="form-control form-control-sm" formControlName="tradingHoursEnd" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="marketOpenTime">Market Open Time</label>
+          <input id="marketOpenTime" type="text" placeholder="HH:MM:SS" class="form-control form-control-sm" formControlName="marketOpenTime" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="marketCloseTime">Market Close Time</label>
+          <input id="marketCloseTime" type="text" placeholder="HH:MM:SS" class="form-control form-control-sm" formControlName="marketCloseTime" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small" for="marketTradingDaysCsv">Market Trading Days (0=Mon..6=Sun, comma-separated)</label>
+          <input id="marketTradingDaysCsv" type="text" placeholder="0,1,2,3,4" class="form-control form-control-sm" formControlName="marketTradingDaysCsv" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small" for="squareOffTime">Square Off Time</label>
+          <input id="squareOffTime" type="text" placeholder="HH:MM:SS" class="form-control form-control-sm" formControlName="squareOffTime" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small" for="squareOffBufferMinutes">Square Off Buffer Minutes</label>
+          <input id="squareOffBufferMinutes" type="number" class="form-control form-control-sm" formControlName="squareOffBufferMinutes" />
+        </div>
+        <div class="col-md-4 form-check pt-4">
+          <input id="intradayOnly" type="checkbox" class="form-check-input" formControlName="intradayOnly" />
+          <label class="form-check-label small" for="intradayOnly">Intraday Only</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6">Premium &amp; Instrument Filters</legend>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small" for="minPremium">Min Premium</label>
+          <input id="minPremium" type="number" class="form-control form-control-sm" formControlName="minPremium" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxPremium">Max Premium</label>
+          <input id="maxPremium" type="number" class="form-control form-control-sm" formControlName="maxPremium" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="allowedInstrumentsCsv">Allowed Instruments (comma-separated)</label>
+          <input id="allowedInstrumentsCsv" type="text" class="form-control form-control-sm" formControlName="allowedInstrumentsCsv" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="blockedInstrumentsCsv">Blocked Instruments (comma-separated)</label>
+          <input id="blockedInstrumentsCsv" type="text" class="form-control form-control-sm" formControlName="blockedInstrumentsCsv" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6">Margin &amp; Exposure</legend>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small" for="marginBufferPercent">Margin Buffer %</label>
+          <input id="marginBufferPercent" type="number" class="form-control form-control-sm" formControlName="marginBufferPercent" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxMarginUsagePercent">Max Margin Usage %</label>
+          <input id="maxMarginUsagePercent" type="number" class="form-control form-control-sm" formControlName="maxMarginUsagePercent" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="marginWarningThresholdPercent">Margin Warning Threshold %</label>
+          <input id="marginWarningThresholdPercent" type="number" class="form-control form-control-sm" formControlName="marginWarningThresholdPercent" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxPortfolioExposurePercent">Max Portfolio Exposure %</label>
+          <input id="maxPortfolioExposurePercent" type="number" class="form-control form-control-sm" formControlName="maxPortfolioExposurePercent" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxCapitalAllocationPercent">Max Capital Allocation %</label>
+          <input id="maxCapitalAllocationPercent" type="number" class="form-control form-control-sm" formControlName="maxCapitalAllocationPercent" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxExposurePerInstrument">Max Exposure Per Instrument</label>
+          <input id="maxExposurePerInstrument" type="number" class="form-control form-control-sm" formControlName="maxExposurePerInstrument" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxExposurePerUnderlying">Max Exposure Per Underlying</label>
+          <input id="maxExposurePerUnderlying" type="number" class="form-control form-control-sm" formControlName="maxExposurePerUnderlying" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxPremiumExposure">Max Premium Exposure</label>
+          <input id="maxPremiumExposure" type="number" class="form-control form-control-sm" formControlName="maxPremiumExposure" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="exposureWarningThresholdPercent">Exposure Warning Threshold %</label>
+          <input id="exposureWarningThresholdPercent" type="number" class="form-control form-control-sm" formControlName="exposureWarningThresholdPercent" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6">Streak &amp; Expiry Rules</legend>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small" for="maxConsecutiveLosses">Max Consecutive Losses</label>
+          <input id="maxConsecutiveLosses" type="number" class="form-control form-control-sm" formControlName="maxConsecutiveLosses" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small" for="maxConsecutiveWins">Max Consecutive Wins</label>
+          <input id="maxConsecutiveWins" type="number" class="form-control form-control-sm" formControlName="maxConsecutiveWins" />
+        </div>
+        <div class="col-md-3 form-check pt-4">
+          <input id="weeklyExpiryTradingAllowed" type="checkbox" class="form-check-input" formControlName="weeklyExpiryTradingAllowed" />
+          <label class="form-check-label small" for="weeklyExpiryTradingAllowed">Weekly Expiry Trading Allowed</label>
+        </div>
+        <div class="col-md-3 form-check pt-4">
+          <input id="monthlyExpiryTradingAllowed" type="checkbox" class="form-check-input" formControlName="monthlyExpiryTradingAllowed" />
+          <label class="form-check-label small" for="monthlyExpiryTradingAllowed">Monthly Expiry Trading Allowed</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <app-button variant="danger" [disabled]="form.pristine || form.invalid" [loading]="submitting()" (clicked)="onSaveClicked()">
+      Save Changes
+    </app-button>
+  </form>
+}
+
+<app-confirm-dialog
+  [visible]="confirmVisible()"
+  title="Apply risk configuration changes?"
+  confirmText="Apply changes"
+  cancelText="Cancel"
+  [danger]="true"
+  [message]="confirmMessage()"
+  (confirmed)="onConfirmed()"
+  (cancelled)="onCancelled()"
+/>

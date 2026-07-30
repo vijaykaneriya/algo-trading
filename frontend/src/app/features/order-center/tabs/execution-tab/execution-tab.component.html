@@ -1,0 +1,68 @@
+@if (enrichmentLoading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="4" />
+} @else if (enrichment().matchType === 'not-attempted') {
+  <div class="alert alert-secondary small mb-0">
+    <i class="bi bi-info-circle me-1"></i>
+    Execution lookup hasn't run yet.
+  </div>
+} @else if (enrichment().matchType === 'not-found') {
+  <div class="alert alert-secondary small mb-3">
+    <i class="bi bi-info-circle me-1"></i>
+    No in-memory execution record found for this order — it may have been placed before the backend's current
+    process started, or the tracked execution has since been evicted.
+  </div>
+  <app-button variant="outline-secondary" size="sm" (clicked)="recheckClicked.emit()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Recheck
+  </app-button>
+} @else if (enrichment().detail; as detail) {
+  <div class="alert alert-warning small mb-3">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    Best-effort match by exact <code>broker_order_id</code> — stronger than a fuzzy time-window guess, but still
+    in-memory-only and may be gone after a backend restart. Not a verified, authoritative link.
+  </div>
+
+  <dl class="row mb-3">
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8">
+      <app-order-status-badge [status]="detail.status" />
+      <span class="text-body-secondary ms-1">(live — may differ from the Overview tab's status, which is a snapshot from when the order was first placed)</span>
+    </dd>
+
+    <dt class="col-sm-4">Order Type</dt>
+    <dd class="col-sm-8">{{ detail.orderType }}</dd>
+
+    <dt class="col-sm-4">Phase</dt>
+    <dd class="col-sm-8">{{ detail.phase }}</dd>
+
+    <dt class="col-sm-4">Filled / Remaining Qty</dt>
+    <dd class="col-sm-8">{{ detail.filledQuantity }} / {{ detail.remainingQuantity }}</dd>
+
+    <dt class="col-sm-4">Average Price</dt>
+    <dd class="col-sm-8">{{ detail.averagePrice ?? '—' }}</dd>
+
+    <dt class="col-sm-4">Retry Count</dt>
+    <dd class="col-sm-8">{{ detail.retryCount }}</dd>
+
+    @if (detail.errorMessage) {
+      <dt class="col-sm-4">Error Message</dt>
+      <dd class="col-sm-8">{{ detail.errorMessage }}</dd>
+    }
+    @if (detail.rejectionReason) {
+      <dt class="col-sm-4">Rejection Reason</dt>
+      <dd class="col-sm-8">{{ detail.rejectionReason }}</dd>
+    }
+  </dl>
+
+  @if (detail.brokerMessages.length > 0) {
+    <h6>Broker Messages</h6>
+    <ul class="mb-3">
+      @for (message of detail.brokerMessages; track message) {
+        <li>{{ message }}</li>
+      }
+    </ul>
+  }
+
+  <app-button variant="outline-secondary" size="sm" (clicked)="recheckClicked.emit()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Recheck
+  </app-button>
+}

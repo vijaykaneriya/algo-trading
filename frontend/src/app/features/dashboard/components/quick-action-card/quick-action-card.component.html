@@ -1,0 +1,17 @@
+<div class="position-relative">
+  <app-button
+    [variant]="variant()"
+    [disabled]="disabled()"
+    [loading]="loading()"
+    [fullWidth]="true"
+    (clicked)="clicked.emit()"
+  >
+    <span class="d-flex flex-column align-items-center gap-1 py-1">
+      <i class="bi {{ icon() }} fs-4" aria-hidden="true"></i>
+      <span class="small">{{ label() }}</span>
+    </span>
+  </app-button>
+  @if (infoText(); as info) {
+    <app-info-icon [text]="info" class="position-absolute top-0 end-0 translate-middle bg-body rounded-circle p-1 border" />
+  }
+</div>

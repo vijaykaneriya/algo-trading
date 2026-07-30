@@ -1,0 +1,25 @@
+<app-card title="Recent System Events">
+  @if (loading()) {
+    <app-skeleton-loader shape="rect" height="2.5rem" [count]="5" />
+  } @else if (failed()) {
+    <app-error-state
+      title="Couldn't load recent events"
+      message="The audit log request failed. Try again."
+      (retry)="retry.emit()"
+    />
+  } @else if (events().length === 0) {
+    <app-empty-state icon="bi-activity" title="No recent events" message="System activity will appear here." />
+  } @else {
+    <div>
+      @for (event of events(); track trackByEventId($index, event)) {
+        <app-event-card
+          [action]="event.action"
+          [entityType]="event.entity_type"
+          [actor]="event.actor"
+          [timestamp]="event.timestamp"
+          [tone]="toneFor(event.action)"
+        />
+      }
+    </div>
+  }
+</app-card>

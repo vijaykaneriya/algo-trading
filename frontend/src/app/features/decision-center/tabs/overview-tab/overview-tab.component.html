@@ -1,0 +1,22 @@
+<dl class="row mb-0">
+  <dt class="col-sm-4">Status</dt>
+  <dd class="col-sm-8"><app-decision-status-badge [status]="decision().status" /></dd>
+
+  <dt class="col-sm-4">Instrument</dt>
+  <dd class="col-sm-8">{{ decision().instrument }}</dd>
+
+  <dt class="col-sm-4">Underlying</dt>
+  <dd class="col-sm-8">{{ decision().underlying }}</dd>
+
+  <dt class="col-sm-4">Strategy</dt>
+  <dd class="col-sm-8">{{ decision().strategyName }}</dd>
+
+  <dt class="col-sm-4">Signal Direction</dt>
+  <dd class="col-sm-8">{{ decision().signalDirection }}</dd>
+
+  <dt class="col-sm-4">Confidence</dt>
+  <dd class="col-sm-8"><app-confidence-badge [score]="decision().confidenceScore" /></dd>
+
+  <dt class="col-sm-4">Decided</dt>
+  <dd class="col-sm-8">{{ decision().decisionTimestamp | relativeTime }} ({{ decision().decisionTimestamp.toLocaleString() }})</dd>
+</dl>

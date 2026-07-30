@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: algo-trading-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: algo_trading
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d algo_trading"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: algo-trading-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      # Overrides backend/.env's default (which points at "localhost" —
+      # inside this container that would mean the backend container
+      # itself, not the postgres one). "postgres" resolves via Docker's
+      # internal DNS to the service above.
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/algo_trading
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: algo-trading-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      # Named volume for node_modules so it isn't shadowed by the bind
+      # mount above — the image's installed dependencies stay in place
+      # even though the rest of /app is overlaid with local source.
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  frontend_node_modules:

@@ -1,0 +1,27 @@
+@if (visible()) {
+  <div class="modal-backdrop show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-label="Clone strategy">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+          <div class="modal-header">
+            <h5 class="modal-title">Clone '{{ sourceName() }}'</h5>
+            <button type="button" class="btn-close" aria-label="Close" (click)="cancelled.emit()"></button>
+          </div>
+          <div class="modal-body">
+            <label class="form-label" for="clone-new-name">New Name</label>
+            <input id="clone-new-name" type="text" class="form-control" formControlName="newName" placeholder="e.g. EMA_Crossover_Nifty_Copy" />
+            @if (form.controls.newName.invalid && form.controls.newName.touched) {
+              <div class="form-text text-danger">Required — letters, numbers, underscore, or hyphen only.</div>
+            }
+            <p class="form-text mb-0 mt-2">Copies the current definition and metadata into a fresh Draft, versioned from 1.0.0.</p>
+          </div>
+          <div class="modal-footer">
+            <app-button type="button" variant="secondary" (clicked)="cancelled.emit()">Cancel</app-button>
+            <app-button type="submit" variant="primary" [disabled]="form.invalid" [loading]="submitting()">Clone</app-button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

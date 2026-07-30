@@ -1,0 +1,25 @@
+// src/styles.scss — global stylesheet entry point.
+//
+// Load order matters:
+//   1. Variable overrides (must run BEFORE bootstrap — Bootstrap's own
+//      variables are `!default`, so ours win only if set first)
+//   2. Bootstrap itself
+//   3. This app's own architecture: base -> layout -> components ->
+//      utilities -> themes (themes last so dark-mode overrides win)
+//
+// bootstrap-icons' CSS is loaded separately, directly via angular.json's
+// "styles" array (see that file's comment) — not imported here.
+
+@import 'styles/themes/variables';
+@import 'bootstrap/scss/bootstrap';
+
+@import 'styles/base/reset';
+@import 'styles/base/typography';
+
+@import 'styles/layout/shell';
+
+@import 'styles/components/overrides';
+
+@import 'styles/utilities/spacing';
+
+@import 'styles/themes/dark';

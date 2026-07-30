@@ -1,0 +1,49 @@
+<div class="alert alert-secondary small mb-3">
+  <i class="bi bi-info-circle me-1"></i>
+  There is no matched/rejected/missing-conditions breakdown to show — the Decision Engine's pipeline stops at the first
+  failing rule, so a rejection carries exactly one reason, and an approval always carries the single fixed reason below.
+</div>
+
+<h6>Reason</h6>
+<ul class="mb-3">
+  @for (reason of decision().decisionReasons; track reason) {
+    <li>{{ reason }}</li>
+  }
+</ul>
+
+<dl class="row mb-3">
+  <dt class="col-sm-4">Expiry</dt>
+  <dd class="col-sm-8">{{ decision().expiry ? decision().expiry!.toLocaleDateString() : '—' }}</dd>
+
+  <dt class="col-sm-4">Strike</dt>
+  <dd class="col-sm-8">{{ decision().strike ?? '—' }}</dd>
+
+  <dt class="col-sm-4">Option Type</dt>
+  <dd class="col-sm-8">{{ decision().optionType ?? '—' }}</dd>
+
+  <dt class="col-sm-4">Context Score</dt>
+  <dd class="col-sm-8">{{ decision().contextScore !== null ? (decision().contextScore! | percentageFormat: 0) : '—' }}</dd>
+
+  <dt class="col-sm-4">Scanner Score</dt>
+  <dd class="col-sm-8">{{ decision().scannerScore !== null ? (decision().scannerScore! | percentageFormat: 0) : '—' }}</dd>
+</dl>
+
+@if (config(); as cfg) {
+  <h6>Configured Scoring Weights <span class="small text-body-secondary fw-normal">(reference only — not a verified recomputation of this specific score)</span></h6>
+  <p class="small text-body-secondary">
+    Raw multipliers in a weighted average, not percentages — they don't need to sum to any particular total.
+  </p>
+  <dl class="row mb-0">
+    <dt class="col-sm-6">Strategy Confidence</dt>
+    <dd class="col-sm-6">{{ cfg.weightStrategyConfidence }}×</dd>
+
+    <dt class="col-sm-6">Scanner Score</dt>
+    <dd class="col-sm-6">{{ cfg.weightScannerScore }}×</dd>
+
+    <dt class="col-sm-6">Context Score</dt>
+    <dd class="col-sm-6">{{ cfg.weightContextScore }}×</dd>
+
+    <dt class="col-sm-6">Data Freshness</dt>
+    <dd class="col-sm-6">{{ cfg.weightDataFreshness }}×</dd>
+  </dl>
+}

@@ -1,0 +1,18 @@
+@if (breadcrumb.segments().length > 1) {
+  <nav class="app-breadcrumb" aria-label="Breadcrumb">
+    <ol class="breadcrumb mb-0">
+      @for (segment of breadcrumb.segments(); track segment.url; let last = $last) {
+        <li class="breadcrumb-item" [class.active]="last" [attr.aria-current]="last ? 'page' : null">
+          @if (segment.icon) {
+            <i class="bi {{ segment.icon }} me-1"></i>
+          }
+          @if (last) {
+            {{ segment.label }}
+          } @else {
+            <a [routerLink]="segment.url">{{ segment.label }}</a>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

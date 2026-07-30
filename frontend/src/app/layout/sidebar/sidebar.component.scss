@@ -1,0 +1,19 @@
+// Mobile: the sidebar becomes a fixed-position overlay instead of an
+// inline flex child (desktop behavior, handled entirely by
+// styles/layout/_shell.scss's .app-shell__sidebar). is-mobile-hidden
+// (width: 0, from _shell.scss) still applies when closed; this only
+// changes positioning/z-index for when it's open.
+.app-sidebar--mobile-overlay {
+  position: fixed;
+  top: var(--app-header-height, 56px);
+  bottom: 0;
+  left: 0;
+  z-index: 1025; // above .app-shell__backdrop (1020), below Bootstrap modals
+  width: 260px !important;
+  box-shadow: 0.5rem 0 1rem rgba(0, 0, 0, 0.15);
+
+  &.is-mobile-hidden {
+    width: 0 !important;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,12 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3 pt-3 border-top small text-body-secondary">
+  <div>Last refreshed: {{ lastRefreshedAt() | relativeTime }}</div>
+
+  @if (config(); as cfg) {
+    <div class="d-flex flex-wrap gap-3">
+      <span>Max Daily Loss: {{ cfg.maxDailyLoss }}</span>
+      <span>Max Open Positions: {{ cfg.maxOpenPositions }}</span>
+      <span>Max Drawdown: {{ cfg.maxDrawdownPercent | percentageFormat: 0 }}</span>
+      <span>Max Portfolio Exposure: {{ cfg.maxPortfolioExposurePercent | percentageFormat: 0 }}</span>
+    </div>
+  }
+</div>

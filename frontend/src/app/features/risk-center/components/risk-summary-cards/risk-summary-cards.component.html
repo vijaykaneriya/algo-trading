@@ -1,0 +1,164 @@
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
+  <div class="col">
+    @if (latestRiskScore(); as score) {
+      <app-risk-summary-card
+        icon="bi-shield-check"
+        label="Overall Risk Level"
+        state="real-derived"
+        [value]="score"
+        format="percentage"
+        note="Banded from the most recent risk_score — {{ riskLevel() }}"
+      />
+    } @else {
+      <app-risk-summary-card
+        icon="bi-shield-check"
+        label="Overall Risk Level"
+        state="unavailable"
+        unavailableReason="No trade has been validated since the backend last started — there's no risk_score to band yet."
+      />
+    }
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-cash-coin"
+      label="Available Margin"
+      state="real"
+      [value]="wallet()?.available_margin ?? 0"
+      format="currency"
+    />
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-lock"
+      label="Used Margin"
+      state="real"
+      [value]="wallet()?.blocked_margin ?? 0"
+      format="currency"
+      note="Backend's own 'blocked_margin' figure"
+    />
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-speedometer2"
+      label="Margin Utilization %"
+      state="real-derived"
+      format="percentage"
+      [value]="marginUtilization()?.usedMarginPercent ?? 0"
+      note="blocked_margin ÷ net_worth"
+    />
+  </div>
+
+  <div class="col">
+    @if (dailyRiskUsedPercent(); as pct) {
+      <app-risk-summary-card
+        icon="bi-graph-down"
+        label="Daily Risk Used"
+        state="real-derived"
+        format="percentage"
+        [value]="pct"
+        note="Cached snapshot — see Limits tab for staleness"
+      />
+    } @else {
+      <app-risk-summary-card
+        icon="bi-graph-down"
+        label="Daily Risk Used"
+        state="unavailable"
+        unavailableReason="No risk/limits snapshot exists yet (no trade validated since backend restart) or max_daily_loss is unconfigured."
+      />
+    }
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-diagram-3"
+      label="Open Exposure"
+      state="real-derived"
+      format="currency"
+      [value]="exposure().totalNotional"
+      note="Σ current_price × quantity across open positions"
+    />
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-collection"
+      label="Strategy Exposure"
+      state="real-derived"
+      [value]="strategyCount()"
+      note="Strategies with open exposure — see Exposure tab for the breakdown"
+    />
+  </div>
+
+  <div class="col">
+    @if (limits(); as l) {
+      <app-risk-summary-card
+        icon="bi-pie-chart"
+        label="Portfolio Exposure"
+        state="real"
+        format="percentage"
+        [value]="l.portfolioExposurePercent"
+        note="Genuinely backend-computed — not client-aggregated"
+      />
+    } @else {
+      <app-risk-summary-card
+        icon="bi-pie-chart"
+        label="Portfolio Exposure"
+        state="unavailable"
+        unavailableReason="No risk/limits snapshot exists yet — no trade has been validated since the backend last started."
+      />
+    }
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-arrow-down-circle"
+      label="Current Drawdown"
+      state="unavailable"
+      unavailableReason="Daily peak equity is tracked internally by the backend but never returned by any response schema."
+    />
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-calendar-x"
+      label="Daily Drawdown"
+      state="unavailable"
+      unavailableReason="Same root cause as Current Drawdown — no endpoint returns it."
+    />
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-exclamation-octagon"
+      label="Risk Violations"
+      state="real"
+      [value]="violationsRecorded() ?? 0"
+      note="Since last backend restart — unbounded, never trimmed"
+    />
+  </div>
+
+  <div class="col">
+    <app-risk-summary-card
+      icon="bi-bell"
+      label="Active Alerts"
+      state="unavailable"
+      unavailableReason="RiskEventType (RISK_WARNING, MARGIN_LOW, etc.) is computed correctly but never persisted, exposed, or broadcast — no read-path exists, even retroactively."
+    />
+  </div>
+
+  <div class="col">
+    <app-card>
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div class="min-w-0">
+          <div class="small text-body-secondary text-truncate">Last Updated</div>
+          <div class="fs-4 fw-semibold text-truncate">{{ lastRefreshedAt() | relativeTime }}</div>
+          <div class="small text-body-secondary">Client bookkeeping fact, not a backend field</div>
+        </div>
+        <i class="bi bi-clock-history fs-3 text-body-secondary flex-shrink-0" aria-hidden="true"></i>
+      </div>
+    </app-card>
+  </div>
+</div>

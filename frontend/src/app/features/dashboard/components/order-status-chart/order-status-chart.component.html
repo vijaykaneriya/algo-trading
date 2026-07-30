@@ -1,0 +1,7 @@
+<app-card title="Order Status Summary">
+  @if (total() === 0) {
+    <app-empty-state icon="bi-bar-chart" title="No orders yet" message="Order status breakdown appears once orders are placed." />
+  } @else {
+    <app-echart [option]="chartOption()" height="14rem" ariaLabel="Order status breakdown: pending, rejected, completed" />
+  }
+</app-card>

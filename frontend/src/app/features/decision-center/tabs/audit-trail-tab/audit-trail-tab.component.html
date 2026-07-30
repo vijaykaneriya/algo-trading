@@ -1,0 +1,32 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="3" />
+} @else if (entries().length === 0) {
+  <div class="alert alert-secondary small mb-0">
+    <i class="bi bi-info-circle me-1"></i>
+    Auditing is wired and functional — the Decision Engine doesn't write to it yet, so results are always empty. This
+    will start populating automatically the moment it does, with no frontend change required.
+  </div>
+} @else {
+  <div class="table-responsive">
+    <table class="table table-sm" aria-label="Decision audit trail">
+      <thead>
+        <tr>
+          <th scope="col">Timestamp</th>
+          <th scope="col">Action</th>
+          <th scope="col">Actor</th>
+          <th scope="col">Correlation</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.id) {
+          <tr>
+            <td>{{ entry.timestamp | relativeTime }}</td>
+            <td>{{ entry.action }}</td>
+            <td>{{ entry.actor }}</td>
+            <td>{{ entry.entity_id ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

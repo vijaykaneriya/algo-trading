@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Strategy Builder — Product Documentation</title>
+<style>
+
+  /* ============================= TOKENS ============================= */
+  :root{
+    --paper:#f7f7f4;
+    --paper-raised:#ffffff;
+    --ink:#12181f;
+    --ink-soft:#4b555e;
+    --ink-faint:#767f86;
+    --line:#dee1db;
+    --line-soft:#eceeea;
+    --accent:#0e7a68;
+    --accent-ink:#ffffff;
+    --accent-soft:#e2f2ee;
+    --accent-line:#bfe0d7;
+    --amber:#a4650c;
+    --amber-soft:#faecd8;
+    --amber-line:#eeceA0;
+    --rose:#a13333;
+    --rose-soft:#f8e3e1;
+    --rose-line:#e8bcb8;
+    --blue:#2a5c86;
+    --blue-soft:#e2edf4;
+    --blue-line:#bcd6e6;
+    --slate:#5c6570;
+    --slate-soft:#eceeec;
+    --slate-line:#d7dbd6;
+    --code-bg:#edefe9;
+    --shadow:0 1px 2px rgba(18,24,31,.06), 0 4px 14px rgba(18,24,31,.06);
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', 'Noto Serif', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#10151a;
+      --paper-raised:#171e25;
+      --ink:#e9ece9;
+      --ink-soft:#aab3ac;
+      --ink-faint:#7c8890;
+      --line:#2a333a;
+      --line-soft:#1e262c;
+      --accent:#3fbaa2;
+      --accent-ink:#08211c;
+      --accent-soft:#163833;
+      --accent-line:#215248;
+      --amber:#e2a94f;
+      --amber-soft:#33270f;
+      --amber-line:#4d3a17;
+      --rose:#e18a83;
+      --rose-soft:#33201e;
+      --rose-line:#4c2c29;
+      --blue:#87b7dc;
+      --blue-soft:#182937;
+      --blue-line:#243c4e;
+      --slate:#9aa4ac;
+      --slate-soft:#1c232a;
+      --slate-line:#2c353d;
+      --code-bg:#1a2129;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#10151a; --paper-raised:#171e25; --ink:#e9ece9; --ink-soft:#aab3ac; --ink-faint:#7c8890;
+    --line:#2a333a; --line-soft:#1e262c; --accent:#3fbaa2; --accent-ink:#08211c; --accent-soft:#163833;
+    --accent-line:#215248; --amber:#e2a94f; --amber-soft:#33270f; --amber-line:#4d3a17;
+    --rose:#e18a83; --rose-soft:#33201e; --rose-line:#4c2c29; --blue:#87b7dc; --blue-soft:#182937;
+    --blue-line:#243c4e; --slate:#9aa4ac; --slate-soft:#1c232a; --slate-line:#2c353d; --code-bg:#1a2129;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"]{
+    --paper:#f7f7f4; --paper-raised:#ffffff; --ink:#12181f; --ink-soft:#4b555e; --ink-faint:#767f86;
+    --line:#dee1db; --line-soft:#eceeea; --accent:#0e7a68; --accent-ink:#ffffff; --accent-soft:#e2f2ee;
+    --accent-line:#bfe0d7; --amber:#a4650c; --amber-soft:#faecd8; --amber-line:#eeceA0;
+    --rose:#a13333; --rose-soft:#f8e3e1; --rose-line:#e8bcb8; --blue:#2a5c86; --blue-soft:#e2edf4;
+    --blue-line:#bcd6e6; --slate:#5c6570; --slate-soft:#eceeec; --slate-line:#d7dbd6; --code-bg:#edefe9;
+    --shadow:0 1px 2px rgba(18,24,31,.06), 0 4px 14px rgba(18,24,31,.06);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--font-body); font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:var(--font-display); font-weight:700; text-wrap:balance; color:var(--ink);}
+  p{max-width:68ch;}
+  a{color:var(--accent);}
+  code, .mono{font-family:var(--font-mono); font-size:.88em;}
+  code{background:var(--code-bg); padding:.12em .42em; border-radius:4px;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  /* ============================= LAYOUT ============================= */
+  .shell{display:grid; grid-template-columns:272px minmax(0,1fr); max-width:1280px; margin:0 auto;}
+  @media (max-width:900px){ .shell{grid-template-columns:1fr;} .sidebar{position:static; height:auto;} }
+
+  .sidebar{
+    position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+    border-right:1px solid var(--line); padding:1.75rem 1.25rem 3rem;
+  }
+  .brand{display:flex; align-items:center; gap:.6rem; margin-bottom:.15rem;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:8px; background:var(--accent); color:var(--accent-ink);
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-display);
+    font-weight:700; font-size:1.05rem; flex:none;
+  }
+  .brand-text{font-family:var(--font-display); font-weight:700; font-size:1.02rem; line-height:1.15;}
+  .brand-sub{font-size:.72rem; color:var(--ink-faint); letter-spacing:.04em; text-transform:uppercase; margin:.35rem 0 1.4rem;}
+
+  .toc{list-style:none; margin:0; padding:0; font-size:.865rem;}
+  .toc li{margin:0;}
+  .toc a{
+    display:block; color:var(--ink-soft); text-decoration:none; padding:.34rem .55rem; border-radius:6px;
+    border-left:2px solid transparent;
+  }
+  .toc a:hover{background:var(--line-soft); color:var(--ink);}
+  .toc a.active{color:var(--accent); border-left-color:var(--accent); background:var(--accent-soft); font-weight:600;}
+  .toc .num{display:inline-block; width:1.6em; color:var(--ink-faint); font-family:var(--font-mono); font-size:.82em;}
+
+  .theme-toggle{
+    margin-top:1.4rem; display:flex; gap:.4rem; font-size:.72rem;
+  }
+  .theme-toggle button{
+    flex:1; padding:.4rem .3rem; border-radius:6px; border:1px solid var(--line); background:var(--paper-raised);
+    color:var(--ink-soft); cursor:pointer; font-family:var(--font-body);
+  }
+  .theme-toggle button.active{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+
+  main{padding:0 2.4rem 6rem; min-width:0;}
+  @media (max-width:640px){ main{padding:0 1.1rem 4rem;} }
+  .content{max-width:800px; margin:0 auto;}
+
+  section{padding-top:3.4rem; scroll-margin-top:1.2rem;}
+  section:first-of-type{padding-top:0;}
+  .eyebrow{
+    font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:700;
+    margin:0 0 .5rem;
+  }
+  h2.section-title{font-size:1.7rem; margin:0 0 .3rem;}
+  .section-intro{color:var(--ink-soft); margin-top:.2rem;}
+  hr.rule{border:none; border-top:1px solid var(--line); margin:3.2rem 0 0;}
+
+  /* ============================= TITLE PAGE ============================= */
+  .titlepage{
+    min-height:78vh; display:flex; flex-direction:column; justify-content:center; gap:1.6rem;
+    border-bottom:1px solid var(--line); padding-bottom:3rem; margin-bottom:1rem;
+  }
+  .titlepage .kicker{
+    font-family:var(--font-mono); font-size:.8rem; letter-spacing:.06em; color:var(--accent); text-transform:uppercase;
+  }
+  .titlepage h1{font-size:clamp(2.3rem, 5vw, 3.4rem); margin:0; line-height:1.05;}
+  .titlepage .dek{font-size:1.15rem; color:var(--ink-soft); max-width:56ch;}
+  .meta-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:1.1rem; margin-top:1rem; max-width:640px;
+  }
+  .meta-item{border-left:2px solid var(--accent); padding-left:.8rem;}
+  .meta-item .k{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint);}
+  .meta-item .v{font-family:var(--font-mono); font-size:.98rem; margin-top:.15rem;}
+
+  /* ============================= COMPONENTS ============================= */
+  .card{
+    background:var(--paper-raised); border:1px solid var(--line); border-radius:10px; padding:1.3rem 1.4rem;
+    box-shadow:var(--shadow);
+  }
+  .card-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:1rem; margin:1.4rem 0;}
+  .card h4{margin:0 0 .4rem; font-size:1.02rem; display:flex; align-items:center; gap:.5rem;}
+  .card p{margin:.2rem 0 0; font-size:.92rem; color:var(--ink-soft); max-width:none;}
+  .card .tag{font-family:var(--font-mono); font-size:.72rem; color:var(--accent); display:block; margin-bottom:.3rem;}
+
+  table{border-collapse:collapse; width:100%; font-size:.9rem;}
+  .table-wrap{overflow-x:auto; margin:1.3rem 0; border:1px solid var(--line); border-radius:10px;}
+  .table-wrap table{margin:0;}
+  th,td{text-align:left; padding:.62rem .85rem; border-bottom:1px solid var(--line-soft); vertical-align:top;}
+  thead th{
+    background:var(--line-soft); font-family:var(--font-mono); font-size:.72rem; text-transform:uppercase;
+    letter-spacing:.04em; color:var(--ink-soft); font-weight:600; white-space:nowrap;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--line-soft);}
+  td .mono, th .mono{font-family:var(--font-mono);}
+  td.num, th.num{font-variant-numeric:tabular-nums; text-align:right;}
+
+  .callout{
+    border:1px solid var(--line); border-left:4px solid var(--slate); border-radius:8px; padding:1rem 1.2rem;
+    margin:1.3rem 0; background:var(--slate-soft);
+  }
+  .callout h5{margin:0 0 .3rem; font-family:var(--font-body); font-size:.85rem; text-transform:uppercase; letter-spacing:.04em;}
+  .callout p{margin:0; font-size:.92rem;}
+  .callout.note{border-left-color:var(--blue); background:var(--blue-soft);}
+  .callout.note h5{color:var(--blue);}
+  .callout.warn{border-left-color:var(--rose); background:var(--rose-soft);}
+  .callout.warn h5{color:var(--rose);}
+  .callout.current{border-left-color:var(--accent); background:var(--accent-soft);}
+  .callout.current h5{color:var(--accent);}
+  .callout.future{border-left-color:var(--amber); background:var(--amber-soft);}
+  .callout.future h5{color:var(--amber);}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:.3rem; font-family:var(--font-mono); font-size:.74rem;
+    padding:.16rem .55rem; border-radius:99px; border:1px solid; font-weight:600; white-space:nowrap;
+  }
+  .pill.slate{color:var(--slate); border-color:var(--slate-line); background:var(--slate-soft);}
+  .pill.blue{color:var(--blue); border-color:var(--blue-line); background:var(--blue-soft);}
+  .pill.accent{color:var(--accent); border-color:var(--accent-line); background:var(--accent-soft);}
+  .pill.amber{color:var(--amber); border-color:var(--amber-line); background:var(--amber-soft);}
+  .pill.rose{color:var(--rose); border-color:var(--rose-line); background:var(--rose-soft);}
+
+  details{
+    border:1px solid var(--line); border-radius:8px; margin:.7rem 0; background:var(--paper-raised); overflow:hidden;
+  }
+  details summary{
+    cursor:pointer; padding:.85rem 1.1rem; font-weight:600; list-style:none; display:flex; align-items:center;
+    justify-content:space-between; gap:1rem; font-size:.95rem;
+  }
+  details summary::-webkit-details-marker{display:none;}
+  details summary::after{content:'+'; font-family:var(--font-mono); color:var(--accent); font-size:1.1rem;}
+  details[open] summary::after{content:'−';}
+  details .details-body{padding:0 1.1rem 1.1rem;}
+  details summary:hover{background:var(--line-soft);}
+
+  .flow{
+    display:flex; flex-direction:column; gap:0; margin:1.4rem 0; border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; background:var(--paper-raised);
+  }
+  .flow-step{
+    display:grid; grid-template-columns:34px 1fr; gap:.9rem; padding:.9rem 1.1rem; border-bottom:1px solid var(--line-soft);
+    align-items:start;
+  }
+  .flow-step:last-child{border-bottom:none;}
+  .flow-step .dot{
+    width:34px; height:34px; border-radius:50%; background:var(--accent-soft); color:var(--accent);
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:.85rem;
+    border:1px solid var(--accent-line);
+  }
+  .flow-step .label{font-weight:700; font-size:.95rem;}
+  .flow-step .desc{color:var(--ink-soft); font-size:.87rem; margin-top:.15rem;}
+  .flow-step.blocked .dot{background:var(--rose-soft); color:var(--rose); border-color:var(--rose-line);}
+  .flow-step.gate .dot{background:var(--amber-soft); color:var(--amber); border-color:var(--amber-line);}
+
+  ul.clean{margin:.6rem 0; padding-left:1.3rem;}
+  ul.clean li{margin:.32rem 0; font-size:.95rem;}
+  ol.steps{margin:1rem 0; padding-left:1.4rem; counter-reset:step;}
+  ol.steps li{margin:.9rem 0; padding-left:.2rem;}
+  ol.steps li::marker{font-family:var(--font-mono); color:var(--accent); font-weight:700;}
+
+  .screenshot-placeholder{
+    border:1.5px dashed var(--line); border-radius:10px; padding:2.4rem 1.5rem; text-align:center;
+    color:var(--ink-faint); font-size:.88rem; background:var(--line-soft); margin:1rem 0;
+  }
+  .screenshot-placeholder .icon{font-size:1.6rem; display:block; margin-bottom:.4rem;}
+
+  .glossary-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1rem 1.6rem; margin-top:1.2rem;}
+  .glossary-item dt{font-family:var(--font-mono); font-weight:700; color:var(--accent); font-size:.92rem;}
+  .glossary-item dd{margin:.25rem 0 0; font-size:.88rem; color:var(--ink-soft);}
+
+  footer.doc-footer{
+    margin-top:4rem; padding-top:1.6rem; border-top:1px solid var(--line); color:var(--ink-faint); font-size:.82rem;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem;
+  }
+
+  .icon{font-size:1.05em;}
+
+  @media print{
+    .sidebar, .theme-toggle{display:none !important;}
+    .shell{grid-template-columns:1fr;}
+    body{background:#fff; color:#000;}
+    a{color:#000; text-decoration:underline;}
+    details{border:1px solid #999;}
+    details:not([open]) .details-body{display:block !important;}
+    section{page-break-inside:avoid;}
+    .card, .table-wrap, .callout{box-shadow:none; break-inside:avoid;}
+  }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============================= SIDEBAR / TOC ============================= -->
+  <nav class="sidebar" aria-label="Table of contents">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text">Strategy&nbsp;Builder</div>
+    </div>
+    <div class="brand-sub">Product Documentation</div>
+    <ul class="toc" id="toc">
+      <li><a href="#title"><span class="num">·</span>Title</a></li>
+      <li><a href="#introduction"><span class="num">01</span>Introduction</a></li>
+      <li><a href="#business-overview"><span class="num">02</span>Business Overview</a></li>
+      <li><a href="#screen-overview"><span class="num">03</span>Screen Overview</a></li>
+      <li><a href="#user-guide"><span class="num">04</span>Step-by-Step Guide</a></li>
+      <li><a href="#field-reference"><span class="num">05</span>Field Reference</a></li>
+      <li><a href="#rule-builder"><span class="num">06</span>Rule Builder</a></li>
+      <li><a href="#entry-rules"><span class="num">07</span>Entry Rules</a></li>
+      <li><a href="#exit-rules"><span class="num">08</span>Exit Rules</a></li>
+      <li><a href="#indicators"><span class="num">09</span>Indicators</a></li>
+      <li><a href="#validation"><span class="num">10</span>Validation</a></li>
+      <li><a href="#lifecycle"><span class="num">11</span>Strategy Lifecycle</a></li>
+      <li><a href="#execution-flow"><span class="num">12</span>Execution Flow</a></li>
+      <li><a href="#database"><span class="num">13</span>Database</a></li>
+      <li><a href="#api"><span class="num">14</span>API Integration</a></li>
+      <li><a href="#permissions"><span class="num">15</span>Permissions</a></li>
+      <li><a href="#best-practices"><span class="num">16</span>Best Practices</a></li>
+      <li><a href="#faq"><span class="num">17</span>FAQ</a></li>
+      <li><a href="#limitations"><span class="num">18</span>Limitations</a></li>
+      <li><a href="#glossary"><span class="num">19</span>Glossary</a></li>
+      <li><a href="#summary"><span class="num">20</span>Summary</a></li>
+    </ul>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="light">Light</button>
+      <button type="button" data-theme-choice="dark">Dark</button>
+      <button type="button" data-theme-choice="auto" class="active">Auto</button>
+    </div>
+  </nav>
+
+  <!-- ============================= MAIN ============================= -->
+  <main>
+  <div class="content">
+
+    <!-- TITLE PAGE -->
+    <section id="title" class="titlepage">
+      <div class="kicker">Internal Product Documentation</div>
+      <h1>Strategy Builder</h1>
+      <p class="dek">A no-code way to design, test, and deploy an options-trading strategy — for the NIFTY-weekly-options trading platform — without writing a line of Python.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><div class="k">Module</div><div class="v">Strategy Builder</div></div>
+        <div class="meta-item"><div class="k">Document Version</div><div class="v">1.0</div></div>
+        <div class="meta-item"><div class="k">Generated</div><div class="v">28 July 2026</div></div>
+        <div class="meta-item"><div class="k">Project</div><div class="v">Algorithmic Options Trading Platform</div></div>
+      </div>
+    </section>
+
+    <!-- 01 INTRODUCTION -->
+    <section id="introduction">
+      <p class="eyebrow">01 — Getting Oriented</p>
+      <h2 class="section-title">Introduction</h2>
+      <p class="section-intro">What Strategy Builder is, who it's for, and why it exists.</p>
+
+      <h4>What is Strategy Builder?</h4>
+      <p>Strategy Builder is a visual, form-based screen where a trading strategy is assembled from a small set of building blocks — <strong>Entry Rules</strong>, <strong>Confirmation Rules</strong>, and <strong>Exit Rules</strong> — instead of being written as computer code. A person picks conditions from a list (for example, "EMA Cross" or "RSI"), fills in a few numbers, arranges them, and saves the result. That saved result is a strategy the platform can later run automatically against live market data.</p>
+
+      <h4>Why is it used?</h4>
+      <p>Before Strategy Builder existed, every strategy on this platform had to be hand-written as a Python program by a developer. Strategy Builder opens that process up: a strategy can now be assembled, versioned, validated, and deployed to paper trading entirely from the screen, with every change tracked and reversible.</p>
+
+      <h4>Who uses it?</h4>
+      <p>Today, the platform has a single operator who plays every role — strategy author, reviewer, and trader. Strategy Builder is written to support that: nothing in it currently distinguishes between different types of users (see <a href="#permissions">Permissions, §15</a>).</p>
+
+      <h4>What problems does it solve?</h4>
+      <ul class="clean">
+        <li><strong>Speed of iteration.</strong> Changing "RSI threshold 30" to "RSI threshold 35" is a form edit, not a code change and redeploy.</li>
+        <li><strong>Safety by structure.</strong> A strategy can't be deployed to paper trading without first being saved, structurally validated, and published — each step is a deliberate, logged action (see <a href="#lifecycle">Strategy Lifecycle, §11</a>).</li>
+        <li><strong>A complete history.</strong> Every publish creates a permanent, comparable snapshot, so a strategy's evolution over time is never lost (see <a href="#database">Database, §13</a>).</li>
+      </ul>
+
+      <div class="callout current">
+        <h5>✓ Current Implementation</h5>
+        <p>Strategy Builder is a real, working authoring and deployment console connected to a real rule-interpretation engine — strategies built here can generate genuine trading signals once deployed. It is documented in full below, including exactly which parts are complete and which are still placeholders.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 02 BUSINESS OVERVIEW -->
+    <section id="business-overview">
+      <p class="eyebrow">02 — The Big Picture</p>
+      <h2 class="section-title">Business Overview</h2>
+      <p class="section-intro">The complete journey from an idea to a real trade attempt.</p>
+
+      <div class="flow">
+        <div class="flow-step"><div class="dot">1</div><div><div class="label">A strategy is created</div><div class="desc">The operator gives it a name and category. It starts empty, in <span class="mono">Draft</span> status.</div></div></div>
+        <div class="flow-step"><div class="dot">2</div><div><div class="label">Rules are assembled</div><div class="desc">Entry, Confirmation, and Exit rule blocks are added, configured, and arranged on the Rules tab.</div></div></div>
+        <div class="flow-step"><div class="dot">3</div><div><div class="label">The strategy is validated</div><div class="desc">A structural check confirms the strategy is complete enough to consider (e.g. it has at least one entry rule and one exit rule).</div></div></div>
+        <div class="flow-step"><div class="dot">4</div><div><div class="label">The strategy is published</div><div class="desc">A permanent, numbered snapshot of the strategy is saved to its version history.</div></div></div>
+        <div class="flow-step"><div class="dot">5</div><div><div class="label">The strategy is deployed to paper trading</div><div class="desc">The strategy starts watching live market candles and evaluating its rules in real time, using simulated ("paper") money.</div></div></div>
+        <div class="flow-step"><div class="dot">6</div><div><div class="label">A signal is generated</div><div class="desc">When the Entry (and Confirmation) rules agree, the strategy produces a Buy Call or Buy Put signal.</div></div></div>
+        <div class="flow-step"><div class="dot">7</div><div><div class="label">The Decision Engine evaluates the signal</div><div class="desc">The signal is checked against market conditions, contract quality, cooldowns, and a minimum confidence score.</div></div></div>
+        <div class="flow-step"><div class="dot">8</div><div><div class="label">The Risk Engine checks safety</div><div class="desc">Only if the Decision Engine approves — position size, exposure, and account safety limits are checked.</div></div></div>
+        <div class="flow-step"><div class="dot">9</div><div><div class="label">An order is created</div><div class="desc">Only if Risk also approves — the order is sent to the Paper Broker (or, in future, a real broker).</div></div></div>
+      </div>
+
+      <div class="callout note">
+        <h5>ℹ Note</h5>
+        <p>Every one of steps 6–9 is a genuine gate — a signal can stop at any point and go no further. This is by design: it's the same safety chain every strategy on the platform goes through, whether it was hand-coded by a developer or assembled in Strategy Builder. Full technical detail is in <a href="#execution-flow">Execution Flow, §12</a>.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 03 SCREEN OVERVIEW -->
+    <section id="screen-overview">
+      <p class="eyebrow">03 — The Interface</p>
+      <h2 class="section-title">Screen Overview</h2>
+      <p class="section-intro">Every screen, button, and control that exists today, and what each one does.</p>
+
+      <h4>The Strategy List</h4>
+      <p>The screen a user lands on. It shows every strategy — both Strategy-Builder-authored ones and older, hand-coded ones — in one sortable table.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Column / Control</th><th>What it shows or does</th></tr></thead>
+          <tbody>
+            <tr><td>Name, Category, Version</td><td>Basic identity. Click any of these column headers to sort by them.</td></tr>
+            <tr><td>Builder Status</td><td>A colored badge showing where the strategy is in its authoring lifecycle (Draft, Validated, Published, Paper Trading, etc. — see §11).</td></tr>
+            <tr><td>Runtime</td><td>Whether the strategy is actually running (its separate, operational on/off state). Shows a warning triangle if the strategy is not currently registered to generate real signals — expected and normal for a strategy that hasn't been deployed yet.</td></tr>
+            <tr><td>Updated</td><td>How long ago the strategy was last changed.</td></tr>
+            <tr><td><strong>Refresh</strong> button</td><td>Re-fetches the strategy list from the server.</td></tr>
+            <tr><td><strong>Create Strategy</strong> button</td><td>Opens a small form to start a brand-new strategy (see §04, Step 1).</td></tr>
+            <tr><td>Row actions: Open / Clone / Delete</td><td>Only shown for Strategy-Builder-authored strategies. Open jumps into the editor; Clone copies it into a new Draft; Delete removes it from the list (recoverably — see §18).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="screenshot-placeholder"><span class="icon">🖼</span>Screenshot placeholder — Strategy List screen<br><span style="font-size:.8em">No screenshots exist in the project repository at the time this document was generated.</span></div>
+
+      <h4>The Strategy Editor</h4>
+      <p>Opened by clicking a strategy. Has a header and three tabs.</p>
+      <div class="card-grid">
+        <div class="card">
+          <span class="tag">HEADER</span>
+          <h4>🡐 Status bar</h4>
+          <p>Shows the strategy's name, its status badge, and a <strong>Save Draft</strong> button (only active once a change has been made). If saving will reset a Validated/Ready/Published strategy back to Draft, a warning explains this before it happens.</p>
+        </div>
+        <div class="card">
+          <span class="tag">TAB 1</span>
+          <h4>📋 Overview</h4>
+          <p>Two forms: general strategy details, and which market/instrument the strategy should trade. See §05 for every field.</p>
+        </div>
+        <div class="card">
+          <span class="tag">TAB 2</span>
+          <h4>🧩 Rules</h4>
+          <p>The rule-building canvas — three sections (Entry, Confirmation, Exit) where rule blocks are added, configured, reordered, and combined. See §06.</p>
+        </div>
+        <div class="card">
+          <span class="tag">TAB 3</span>
+          <h4>🚀 Deploy &amp; Versions</h4>
+          <p>Validation results, the deployment action buttons, and the full version history with a compare/diff tool.</p>
+        </div>
+      </div>
+
+      <h4>Deploy &amp; Versions tab, in detail</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Control</th><th>Purpose</th><th>When to use it</th><th>What happens after clicking</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Validate</strong></td><td>Checks the strategy is structurally complete.</td><td>Before publishing.</td><td>Shows a green "Valid" or red "Not valid" result with a list of errors/warnings; on success, status becomes Validated.</td></tr>
+            <tr><td><strong>Mark Ready</strong></td><td>A manual checkpoint between validating and publishing.</td><td>After validating, if you want an explicit "reviewed" step.</td><td>Status becomes Ready. (Optional — Publish also works directly from Validated.)</td></tr>
+            <tr><td><strong>Publish</strong> (+ optional Change Note)</td><td>Freezes the current rules into a permanent, numbered version.</td><td>When the strategy is ready to be considered for trading.</td><td>A new row appears in Version History; status becomes Published.</td></tr>
+            <tr><td><strong>Deploy to Paper</strong></td><td>Starts the strategy running against live market data, using simulated money.</td><td>Once Published.</td><td>A confirmation dialog appears; on confirming, status becomes Paper Trading and the strategy begins evaluating live candles.</td></tr>
+            <tr><td><strong>Pause</strong></td><td>Temporarily stops the strategy from evaluating new candles.</td><td>While Paper Trading, to halt it without losing its warm-up history.</td><td>Status becomes Paused. The strategy keeps its place but stops reacting to the market.</td></tr>
+            <tr><td><strong>Resume</strong></td><td>Restarts a paused strategy.</td><td>After Pause.</td><td>Status returns to Paper Trading.</td></tr>
+            <tr><td><strong>Archive</strong></td><td>Permanently retires a strategy from active use.</td><td>When a strategy is no longer wanted.</td><td>A danger-styled confirmation appears; on confirming, status becomes Archived and the strategy stops running entirely.</td></tr>
+            <tr><td><strong>Create Version</strong></td><td>Takes a snapshot of the current rules without publishing them.</td><td>To checkpoint work-in-progress.</td><td>A new row appears in Version History, but the strategy's status doesn't change.</td></tr>
+            <tr><td>Version table + compare checkboxes</td><td>Every past snapshot, with Restore and Rollback actions.</td><td>To review history or undo a change.</td><td>Selecting two versions shows a block-by-block difference. Restore brings a version back as a new Draft; Rollback brings it back exactly as it was, including its original status.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="screenshot-placeholder"><span class="icon">🖼</span>Screenshot placeholder — Strategy Editor, Deploy &amp; Versions tab</div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 04 STEP BY STEP GUIDE -->
+    <section id="user-guide">
+      <p class="eyebrow">04 — Walkthrough</p>
+      <h2 class="section-title">Step-by-Step User Guide</h2>
+      <p class="section-intro">Everything required to take a strategy from a blank page to running on paper.</p>
+      <ol class="steps">
+        <li><strong>Create the strategy.</strong> On the Strategy List, click <strong>Create Strategy</strong>. Enter a Name (letters, numbers, underscores and hyphens only), an optional Description, and a Category. Click Create — the strategy opens directly in the editor, in Draft status.</li>
+        <li><strong>Fill in the Overview tab.</strong> Set general metadata (author, tags, which timeframes/exchanges it supports) and — importantly — the Market Selection: which index it trades (e.g. NIFTY_50), whether it trades the index directly or an option contract, and if an option, which strike and expiry to pick. See §05 for every field.</li>
+        <li><strong>Build the rules on the Rules tab.</strong> Click <strong>Add Rule</strong> under Entry Rules and choose a condition (e.g. "EMA Cross"). Fill in its parameters in the panel that appears. Repeat for any Confirmation Rules and at least one Exit Rule. Choose AND or OR for how Entry (and Confirmation) rules combine — see §06.</li>
+        <li><strong>Save your work.</strong> Click <strong>Save Draft</strong> in the header at any point — this persists the definition but does not validate or publish it.</li>
+        <li><strong>Validate.</strong> On the Deploy &amp; Versions tab, click <strong>Validate</strong>. Fix any listed errors (most commonly: a missing Entry Rule or Exit Rule) and re-save/re-validate until it passes.</li>
+        <li><strong>Publish.</strong> Click <strong>Publish</strong>, optionally leaving a change note describing what's new. This creates the strategy's first permanent version.</li>
+        <li><strong>Deploy to Paper.</strong> Click <strong>Deploy to Paper</strong> and confirm. The strategy is now live-evaluating real market candles with simulated money.</li>
+        <li><strong>Monitor, pause, or archive as needed.</strong> Use Pause/Resume to temporarily halt evaluation, or Archive to retire the strategy permanently.</li>
+      </ol>
+      <div class="screenshot-placeholder"><span class="icon">🖼</span>Screenshot placeholder series — steps 1 through 7 of the walkthrough</div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 05 FIELD REFERENCE -->
+    <section id="field-reference">
+      <p class="eyebrow">05 — Reference</p>
+      <h2 class="section-title">Field Reference</h2>
+      <p class="section-intro">Every field on the Overview tab, exactly as implemented.</p>
+
+      <div class="callout warn">
+        <h5>⚠ Warning — client-side validation is minimal</h5>
+        <p>Almost none of the fields below currently enforce "required" in the form itself — a strategy can be saved with most Overview fields left blank. The only fields with real, enforced validation anywhere in Strategy Builder are the Name fields on the <strong>Create</strong> and <strong>Clone</strong> dialogs. Structural validation of the strategy as a whole happens separately, on Save/Validate — see §10.</p>
+      </div>
+
+      <h4>Create Strategy dialog</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Default</th><th>Validation rule</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Name</td><td>Text</td><td>Yes</td><td>—</td><td>Letters, numbers, underscore, hyphen only</td><td class="mono">EMA_Crossover_Nifty</td></tr>
+            <tr><td>Description</td><td>Text area</td><td>No</td><td>—</td><td>None</td><td>"Trades a 9/21 EMA crossover on NIFTY weekly options"</td></tr>
+            <tr><td>Category</td><td>Text</td><td>Yes</td><td class="mono">general</td><td>None (any text accepted)</td><td>"Momentum"</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Overview → Strategy Metadata</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Author</td><td>Text</td><td>Empty</td><td>Who wrote this strategy.</td></tr>
+            <tr><td>Priority</td><td>Number</td><td>0</td><td>A ranking value, for future use in ordering or weighting strategies.</td></tr>
+            <tr><td>Tags</td><td>Text (comma-separated)</td><td>Empty</td><td>Free-form labels for searching/organizing.</td></tr>
+            <tr><td>Supported Exchanges</td><td>Text (comma-separated)</td><td>Empty</td><td>e.g. "NSE, BSE" — documentation only, not enforced anywhere.</td></tr>
+            <tr><td>Supported Products</td><td>Text (comma-separated)</td><td>Empty</td><td>e.g. "OPTIONS, FUTURES" — documentation only.</td></tr>
+            <tr><td>Supported Timeframes</td><td>Text (comma-separated)</td><td>Empty</td><td>e.g. "5m, 15m" — documentation only.</td></tr>
+            <tr><td>Paper Enabled</td><td>Switch</td><td>On</td><td>Intended to allow/disallow paper deployment. Not currently enforced by the Deploy button.</td></tr>
+            <tr><td>Live Enabled</td><td>Switch</td><td>Off</td><td>Reserved for real-money trading. Has no effect today — deploying to live real-money trading does not exist yet as a feature (see §18).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Overview → Market Selection</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Options / Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Underlying Type</td><td>Dropdown</td><td>Index, or Equity (Equity is shown but not yet usable — "coming soon")</td></tr>
+            <tr><td>Underlying</td><td>Dropdown</td><td>The specific index to trade — currently one of six: NIFTY_50, BANKNIFTY, FINNIFTY, MIDCPNIFTY, SENSEX, BANKEX</td></tr>
+            <tr><td>Trading Instrument</td><td>Dropdown</td><td>Underlying (trade the index directly), Futures ("coming soon" — not implemented), or Options</td></tr>
+            <tr><td>Option Direction <em>(Options only)</em></td><td>Dropdown</td><td>Let the signal decide Call/Put, Call only, or Put only</td></tr>
+            <tr><td>Strike Selection <em>(Options only)</em></td><td>Dropdown</td><td>At-the-money, one of several steps in/out of the money, or a custom offset (12 choices total)</td></tr>
+            <tr><td>Custom Offset</td><td>Number</td><td>Only shown when Strike Selection is "Custom"</td></tr>
+            <tr><td>Expiry Selection <em>(Options only)</em></td><td>Dropdown</td><td>Current weekly, next weekly, monthly, or a custom date</td></tr>
+            <tr><td>Custom Expiry Date</td><td>Date</td><td>Only shown when Expiry Selection is "Custom"</td></tr>
+            <tr><td>Exchange, Segment</td><td>Dropdowns</td><td>NSE/BSE; Equity/Options/Futures — legacy general-purpose fields</td></tr>
+            <tr><td>Trading Session</td><td>Dropdown</td><td>Any, Morning, or Afternoon</td></tr>
+            <tr><td>Allowed Days</td><td>Text (comma-separated)</td><td>e.g. "MON, TUE" — informational</td></tr>
+            <tr><td>Watchlist, Scanner Source, Market Context</td><td>Text</td><td>Reserved fields for future scanner integration — currently have no functional effect.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 06 RULE BUILDER -->
+    <section id="rule-builder">
+      <p class="eyebrow">06 — Assembling Logic</p>
+      <h2 class="section-title">Rule Builder</h2>
+      <p class="section-intro">How a strategy's actual decision logic gets built.</p>
+
+      <h4>Adding a rule</h4>
+      <p>Each of the three sections — Entry Rules, Confirmation Rules, Exit Rules — has its own <strong>Add Rule</strong> button. Clicking it opens a list of every available rule type with a short description; choosing one adds it to that section as a new block, ready to configure.</p>
+
+      <h4>How conditions combine — AND / OR</h4>
+      <p>Entry Rules and Confirmation Rules each have their own combination switch at the top of the section:</p>
+      <div class="card-grid">
+        <div class="card">
+          <span class="tag">AND</span>
+          <h4>Every rule must agree</h4>
+          <p>Example: an Entry section with EMA Cross <strong>AND</strong> RSI only produces a signal when both the EMA crossover happens <em>and</em> RSI has also crossed its threshold, on the same candle.</p>
+        </div>
+        <div class="card">
+          <span class="tag">OR</span>
+          <h4>Any one rule is enough</h4>
+          <p>Example: an Entry section with EMA Cross <strong>OR</strong> Price Breakout produces a signal the moment either condition is true, independently.</p>
+        </div>
+      </div>
+      <div class="callout note">
+        <h5>ℹ Note — no nested groups</h5>
+        <p>This is a single switch per section, not per-pair logic. It is not possible to build something like "(A AND B) OR C" — every enabled block in a section shares the same AND/OR rule. Exit Rules has no combination switch at all: every configured exit rule is considered on its own (see §08).</p>
+      </div>
+
+      <h4>Managing rule blocks</h4>
+      <ul class="clean">
+        <li><strong>Reorder</strong> — drag a block by its handle to change its position within a section.</li>
+        <li><strong>Enable / Disable</strong> — a toggle on each block lets it be switched off without deleting it; a disabled block is skipped when the strategy runs.</li>
+        <li><strong>Clone</strong> — duplicates a block with the same settings.</li>
+        <li><strong>Delete</strong> — permanently removes the block from the strategy (until the next Save).</li>
+        <li><strong>Collapse / Expand</strong> — shows or hides a block's parameter summary to keep the canvas tidy.</li>
+      </ul>
+
+      <div class="callout current">
+        <h5>✓ Current Implementation</h5>
+        <p>Every rule choice, its parameters, and its enabled/disabled state are saved as real, structured data and included in every version snapshot — including rule types the trading engine cannot yet interpret (see §07–§08). Nothing is discarded on save.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 07 ENTRY RULES -->
+    <section id="entry-rules">
+      <p class="eyebrow">07 — Conditions to Open a Trade</p>
+      <h2 class="section-title">Entry Rules</h2>
+      <p class="section-intro">10 entry rule types are offered in the builder. 6 are currently interpreted by the trading engine; the rest are saved but have no effect yet.</p>
+
+      <h4>Currently active (6 of 10)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Parameters</th><th>Plain-English condition</th></tr></thead>
+          <tbody>
+            <tr><td><strong>EMA Cross</strong></td><td>Fast Period (default 9), Slow Period (default 21)</td><td>Fires when the fast moving average crosses above the slow one (a bullish signal) or below it (bearish).</td></tr>
+            <tr><td><strong>RSI</strong></td><td>Period (14), Threshold (30)</td><td>Fires bullish when the RSI momentum indicator crosses up through the threshold.</td></tr>
+            <tr><td><strong>MACD</strong></td><td>Fast (12), Slow (26), Signal (9)</td><td>Fires when the MACD line crosses above its signal line (bullish) or below it (bearish).</td></tr>
+            <tr><td><strong>VWAP</strong></td><td>Direction (Above / Below)</td><td>Fires when the current price is above (bullish) or below (bearish) the day's volume-weighted average price.</td></tr>
+            <tr><td><strong>Price Breakout</strong></td><td>Lookback Period (20), Direction</td><td>Fires when price closes above the recent high (bullish) or below the recent low (bearish) of the lookback window.</td></tr>
+            <tr><td><strong>Volume Breakout</strong></td><td>Lookback Period (20), Volume Multiplier (2×)</td><td>Fires when trading volume spikes well above its recent average. Direction-neutral — it confirms activity, not direction, so it needs a directional rule alongside it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details>
+        <summary>Not yet interpreted by the trading engine (4 of 10) — click to expand</summary>
+        <div class="details-body">
+          <p>These can be added and configured in the builder and are saved correctly, but the trading engine does not yet know how to evaluate them. If included in an Entry section, they simply never pass — see the callout below.</p>
+          <ul class="clean">
+            <li><strong>SuperTrend</strong> — a trend-following indicator combining price and volatility.</li>
+            <li><strong>Donchian Channel</strong> — compares price to its highest/lowest range over a period.</li>
+            <li><strong>ATR</strong> (Average True Range) — a volatility-threshold condition.</li>
+            <li><strong>Custom Rule</strong> — a free-text placeholder with no interpretable logic.</li>
+          </ul>
+        </div>
+      </details>
+
+      <h4>Confirmation Rules — the 7th active type</h4>
+      <p>Confirmation Rules are a second, optional section that must also agree with the Entry section before a signal fires — of its 6 offered types, exactly 1 is currently active:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Parameters</th><th>Plain-English condition</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Volume Confirmation</strong> <span class="pill accent">Active</span></td><td>Minimum Volume (100,000)</td><td>Passes only if current volume is at least the configured minimum. Direction-neutral, like Volume Breakout.</td></tr>
+            <tr><td>Trend Confirmation</td><td>Period (50)</td><td class="mono">Not yet interpreted</td></tr>
+            <tr><td>Higher Timeframe Confirmation</td><td>Timeframe</td><td class="mono">Not yet interpreted</td></tr>
+            <tr><td>Market Breadth</td><td>Min Advance/Decline Ratio</td><td class="mono">Not yet interpreted</td></tr>
+            <tr><td>Volatility Filter</td><td>Max ATR %</td><td class="mono">Not yet interpreted</td></tr>
+            <tr><td>Custom Confirmation</td><td>Description</td><td class="mono">Not yet interpreted</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <h5>⚠ Important — what "not yet interpreted" means in practice</h5>
+        <p>An unsupported rule is never silently ignored — it is always treated as a <strong>failed</strong> condition. This has a real consequence: if an Entry section is set to <strong>AND</strong> and includes even one not-yet-interpreted rule type, that section can <em>never</em> produce a signal, because that one block can never pass. Under <strong>OR</strong>, it's simply ignored in practice (other blocks can still pass on their own).</p>
+      </div>
+
+      <div class="callout future">
+        <h5>◐ Future Extension</h5>
+        <p>SuperTrend, Donchian Channel, ATR-based entries, Custom Rule, and 5 of the 6 Confirmation types are designed and present in the interface, awaiting their trading-engine logic to be written.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 08 EXIT RULES -->
+    <section id="exit-rules">
+      <p class="eyebrow">08 — Conditions to Close a Trade</p>
+      <h2 class="section-title">Exit Rules</h2>
+      <p class="section-intro">8 exit rule types are offered in the builder.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Parameters</th><th>Business intent (as designed)</th></tr></thead>
+          <tbody>
+            <tr><td>Fixed Target</td><td>Target %</td><td>Close the position once profit reaches a fixed percentage.</td></tr>
+            <tr><td>Multiple Targets</td><td>Comma-separated target %s</td><td>Scale out of a position at several profit levels.</td></tr>
+            <tr><td>Trailing Stop</td><td>Trail %</td><td>Let profit run, but exit if price pulls back by a set percentage from its peak.</td></tr>
+            <tr><td>Time Exit</td><td>Max Holding (minutes)</td><td>Close the position automatically after a set amount of time.</td></tr>
+            <tr><td>EMA Exit</td><td>Period</td><td>Close when price crosses back through a moving average.</td></tr>
+            <tr><td>ATR Exit</td><td>Period, Multiplier</td><td>A volatility-based stop distance.</td></tr>
+            <tr><td>Break-even</td><td>Trigger %</td><td>Move the stop-loss to the entry price once a small profit cushion is reached.</td></tr>
+            <tr><td>Custom Exit</td><td>Description</td><td>A free-text placeholder.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <h5>⚠ Important — Exit Rules are not evaluated yet, at all</h5>
+        <p>Unlike Entry Rules, where 6 of 10 types are genuinely interpreted, <strong>none</strong> of the 8 Exit Rule types are currently evaluated by the trading engine while a position is open — this is a complete, not partial, gap. Exit Rules can be added, configured, saved, and versioned exactly like any other rule, and at least one is required to pass structural validation (§10) — but today they exist purely as configuration and documentation. How and when a position actually gets closed once opened is not governed by this section.</p>
+      </div>
+
+      <div class="callout future">
+        <h5>◐ Future Extension</h5>
+        <p>Interpreting Exit Rules at runtime — and connecting a position's exit conditions to the platform's Trade Management engine — is a documented future step, not built yet.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 09 INDICATORS -->
+    <section id="indicators">
+      <p class="eyebrow">09 — The Underlying Math</p>
+      <h2 class="section-title">Indicators</h2>
+      <p class="section-intro">The technical calculations that power the rules above.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <span class="tag">EMA · Active</span>
+          <h4>Exponential Moving Average</h4>
+          <p><strong>Measures:</strong> the average price over a period, weighted so recent candles matter more. <strong>Used for:</strong> spotting trend direction and crossovers. <strong>Example:</strong> a 9-period EMA crossing above a 21-period EMA is a classic "things are turning bullish" signal.</p>
+        </div>
+        <div class="card">
+          <span class="tag">RSI · Active</span>
+          <h4>Relative Strength Index</h4>
+          <p><strong>Measures:</strong> momentum, on a 0–100 scale, using the platform's own Wilder-smoothing calculation (the industry-standard method). <strong>Used for:</strong> spotting overbought/oversold conditions. <strong>Example:</strong> RSI crossing up through 30 often marks the end of a sell-off.</p>
+        </div>
+        <div class="card">
+          <span class="tag">MACD · Active</span>
+          <h4>Moving Average Convergence/Divergence</h4>
+          <p><strong>Measures:</strong> the relationship between two EMAs (a fast and slow one) plus a signal line. <strong>Used for:</strong> confirming trend strength and turning points. <strong>Example:</strong> the MACD line crossing above its signal line is a common bullish trigger.</p>
+        </div>
+        <div class="card">
+          <span class="tag">VWAP · Active</span>
+          <h4>Volume-Weighted Average Price</h4>
+          <p><strong>Measures:</strong> the average price paid, weighted by how much volume traded at each price. <strong>Used for:</strong> a fair-value reference many institutional traders watch. <strong>Example:</strong> price trading above VWAP is often read as a bullish-for-the-day signal.</p>
+        </div>
+        <div class="card">
+          <span class="tag">SMA · Calculated, unused in rules</span>
+          <h4>Simple Moving Average</h4>
+          <p><strong>Measures:</strong> a plain, unweighted average price over a period. <strong>Status:</strong> the platform can calculate this, but no current rule type in Strategy Builder uses it.</p>
+        </div>
+        <div class="card">
+          <span class="tag">ATR · Calculated, unused in rules</span>
+          <h4>Average True Range</h4>
+          <p><strong>Measures:</strong> how much a price typically moves — a measure of volatility, not direction. <strong>Status:</strong> calculated by the platform, but the Entry/Exit rule types that would use it (ATR entry, ATR exit) are both in the "not yet interpreted" list.</p>
+        </div>
+      </div>
+
+      <div class="callout current">
+        <h5>✓ Current Implementation</h5>
+        <p>EMA, SMA, RSI, MACD, VWAP, and ATR are all real, working calculations on the platform. Only EMA, RSI, MACD, and VWAP are currently wired into Strategy Builder's rule logic — matching exactly the 6 active Entry types and 1 active Confirmation type described in §07.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 10 VALIDATION -->
+    <section id="validation">
+      <p class="eyebrow">10 — Keeping Strategies Sound</p>
+      <h2 class="section-title">Validation</h2>
+      <p class="section-intro">What happens when a strategy is checked, and what can go wrong.</p>
+
+      <h4>What happens when you click Save</h4>
+      <p>Save Draft only stores the current rules — it performs no structural checks at all. If the strategy was previously Validated, Ready, or Published, saving quietly resets its status back to Draft, because the rules underneath it have changed.</p>
+
+      <h4>What happens when you click Validate</h4>
+      <p>A separate, dedicated check runs against the saved definition. It is intentionally structural — checking that the strategy is well-formed — not a check of whether each rule's specific settings make trading sense.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>Result if failed</th></tr></thead>
+          <tbody>
+            <tr><td>Every rule block has a type</td><td class="mono">Error</td></tr>
+            <tr><td>Every rule block's parameters are well-formed</td><td class="mono">Error</td></tr>
+            <tr><td>At least one Entry Rule exists</td><td class="mono">Error — "At least one Entry Rule is required."</td></tr>
+            <tr><td>At least one Exit Rule exists</td><td class="mono">Error — "At least one Exit Rule is required."</td></tr>
+            <tr><td>Duplicate rule blocks (same type and settings) in one section</td><td class="mono">Warning only — does not block validation</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <h5>⚠ What validation does NOT check</h5>
+        <p>Validation does not confirm a rule's parameters are sensible (e.g. a Fast Period larger than the Slow Period on an EMA Cross is not caught), does not check whether the rule types used are actually interpretable by the trading engine (an Entry section made entirely of unsupported types like SuperTrend will pass validation, then simply never fire — see §07), and does not check Market Selection is filled in correctly. Only attempting to Deploy performs that particular check.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 11 LIFECYCLE -->
+    <section id="lifecycle">
+      <p class="eyebrow">11 — From Idea to Live</p>
+      <h2 class="section-title">Strategy Lifecycle</h2>
+      <p class="section-intro">Every status a strategy can be in, and how it gets there.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Status</th><th>Meaning</th><th>How you get here</th><th>What you can do next</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill slate">Draft</span></td><td>Being worked on. Not reviewed or trusted yet.</td><td>Automatically, on creation — or any edit to a previously Validated/Ready/Published strategy.</td><td>Keep editing, or Validate.</td></tr>
+            <tr><td><span class="pill blue">Validated</span></td><td>Passed the structural checks in §10.</td><td>Clicking Validate successfully.</td><td>Mark Ready, or Publish directly.</td></tr>
+            <tr><td><span class="pill blue">Ready</span></td><td>An optional "reviewed and ready" checkpoint.</td><td>Clicking Mark Ready from Validated.</td><td>Publish.</td></tr>
+            <tr><td><span class="pill accent">Published</span></td><td>A permanent version snapshot exists.</td><td>Clicking Publish from Validated, Ready, or an already-Published strategy (to publish a newer version).</td><td>Deploy to Paper, or go straight to live-approved (see below).</td></tr>
+            <tr><td><span class="pill accent">Paper Trading</span></td><td>Actively watching the market and generating simulated trades.</td><td>Clicking Deploy to Paper from Published.</td><td>Pause, or mark as live-approved.</td></tr>
+            <tr><td><span class="pill accent">Live Trading</span></td><td>Marked as approved for real-money trading.</td><td>From Published or Paper Trading.</td><td>See the important note below — this status alone does not place real orders.</td></tr>
+            <tr><td><span class="pill amber">Paused</span></td><td>Temporarily not evaluating the market. Its place is held, not lost.</td><td>Clicking Pause while Paper Trading (or Live Trading).</td><td>Resume — always returns to Paper Trading.</td></tr>
+            <tr><td><span class="pill rose">Archived</span></td><td>Permanently retired.</td><td>Clicking Archive, from any status.</td><td>Nothing — this is a terminal state.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <h5>⚠ Important — "Live Trading" status is not the same as placing real orders</h5>
+        <p>Marking a strategy Live Trading updates its status label, but it does <strong>not</strong> flip the platform-wide switch that decides whether the Paper Broker or the real Dhan broker actually receives orders — that is a separate, platform-level setting. In practice, whether any strategy's orders are real or simulated today depends entirely on that platform-wide setting, not on any individual strategy's status.</p>
+      </div>
+
+      <p><strong>On Delete:</strong> only Strategy-Builder-authored strategies can be deleted, and it is a "soft" delete — the strategy is hidden from the list but its record and history are preserved, not destroyed.</p>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 12 EXECUTION FLOW -->
+    <section id="execution-flow">
+      <p class="eyebrow">12 — What Happens Live</p>
+      <h2 class="section-title">Execution Flow</h2>
+      <p class="section-intro">The complete runtime path from a live market tick to a real order attempt — or a blocked one.</p>
+
+      <div class="flow">
+        <div class="flow-step"><div class="dot">1</div><div><div class="label">Live market data arrives</div><div class="desc">Price ticks are grouped into completed candles.</div></div></div>
+        <div class="flow-step"><div class="dot">2</div><div><div class="label">The deployed strategy evaluates the new candle</div><div class="desc">Its Entry Rules (and Confirmation Rules, if any) are checked using the logic from §06–§07.</div></div></div>
+        <div class="flow-step gate"><div class="dot">⏸</div><div><div class="label">Gate — no signal</div><div class="desc">If the rules don't agree, nothing happens; the strategy waits for the next candle.</div></div></div>
+        <div class="flow-step"><div class="dot">3</div><div><div class="label">A Buy Call / Buy Put signal is produced</div><div class="desc">Sent onward for a real trading contract to be identified.</div></div></div>
+        <div class="flow-step gate"><div class="dot">⏸</div><div><div class="label">Gate — instrument resolution</div><div class="desc">The platform looks up a real, currently-tradable option contract matching the strategy's Market Selection (strike, expiry, direction). If none can be found or the setup says to skip this signal, the process stops here.</div></div></div>
+        <div class="flow-step"><div class="dot">4</div><div><div class="label">The Decision Engine evaluates the signal</div><div class="desc">Checks overall market conditions, the chosen contract's quality, whether this exact signal was already acted on recently, and computes a confidence score.</div></div></div>
+        <div class="flow-step blocked"><div class="dot">✕</div><div><div class="label">Blocked — Rejected or Waiting</div><div class="desc">Common reasons: unfavorable market conditions, a contract that failed quality checks, a repeat signal still in its cooldown period, or a confidence score below the required minimum.</div></div></div>
+        <div class="flow-step"><div class="dot">5</div><div><div class="label">Approved — passed to the Risk Engine</div><div class="desc">Checks position sizing and account-level safety limits.</div></div></div>
+        <div class="flow-step blocked"><div class="dot">✕</div><div><div class="label">Blocked — Risk rejected</div><div class="desc">The trade does not proceed.</div></div></div>
+        <div class="flow-step"><div class="dot">6</div><div><div class="label">Order sent to the broker</div><div class="desc">The Paper Broker (simulated) today — see the Live Trading note in §11 for when this would ever be a real broker.</div></div></div>
+      </div>
+
+      <div class="callout note">
+        <h5>ℹ Note — deploying does make the strategy genuinely active</h5>
+        <p>Once a Strategy-Builder strategy is deployed, it is registered with the platform's live runtime and is genuinely evaluated against real market candles — this is a fully working connection, not a placeholder. (Some in-product confirmation text was written before this connection existed and may understate this — treat this document and the code as current.)</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 13 DATABASE -->
+    <section id="database">
+      <p class="eyebrow">13 — What Gets Remembered</p>
+      <h2 class="section-title">Database</h2>
+      <p class="section-intro">In business terms, not implementation detail: what information Strategy Builder keeps, and why.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <h4>📁 Strategies</h4>
+          <p>One record per strategy: its name, description, category, owner, current version number, both of its statuses (authoring and runtime), and its complete rule definition.</p>
+        </div>
+        <div class="card">
+          <h4>🕘 Version History</h4>
+          <p>One permanent record per published (or manually snapshotted) version: a full copy of the rules at that moment, what status the strategy was in, who made the change, and any note they left.</p>
+        </div>
+      </div>
+      <p>Every change to a strategy's rules, and every lifecycle action (validated, published, deployed, paused, archived, and so on), is also written to the platform's audit trail, recording who did it and when.</p>
+      <div class="callout note">
+        <h5>ℹ Note</h5>
+        <p>Deleting a strategy does not erase this history — it is marked as removed but kept, so nothing about a strategy's past is ever silently lost.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 14 API -->
+    <section id="api">
+      <p class="eyebrow">14 — For Integrators</p>
+      <h2 class="section-title">API Integration</h2>
+      <p class="section-intro">Every backend endpoint the Strategy Builder screen talks to.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Endpoint</th><th>Purpose</th><th>Called when</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">POST /strategies</td><td>Create a new strategy</td><td>Submitting the Create Strategy dialog</td></tr>
+            <tr><td class="mono">GET /strategies/{name}/definition</td><td>Load a strategy's full rules</td><td>Opening the editor</td></tr>
+            <tr><td class="mono">PUT /strategies/{name}/definition</td><td>Save the current rules</td><td>Clicking Save Draft</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/validate</td><td>Run the structural check</td><td>Clicking Validate</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/mark-ready</td><td>Move Validated → Ready</td><td>Clicking Mark Ready</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/publish</td><td>Create a permanent version and publish it</td><td>Clicking Publish</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/deploy</td><td>Start paper trading</td><td>Confirming Deploy to Paper</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/go-live</td><td>Mark the strategy live-approved</td><td>(Not currently exposed as a labeled button in the UI's Deploy panel — see §18)</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/archive</td><td>Retire the strategy</td><td>Confirming Archive</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/clone</td><td>Copy into a new Draft</td><td>Submitting the Clone dialog</td></tr>
+            <tr><td class="mono">DELETE /strategies/{name}</td><td>Soft-delete the strategy</td><td>Confirming Delete</td></tr>
+            <tr><td class="mono">GET /strategies/{name}/versions</td><td>List version history</td><td>Opening the Deploy &amp; Versions tab</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/versions</td><td>Snapshot without publishing</td><td>Clicking Create Version</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/versions/{v}/restore</td><td>Bring back a version as a new Draft</td><td>Clicking Restore</td></tr>
+            <tr><td class="mono">POST /strategies/{name}/versions/{v}/rollback</td><td>Bring back a version exactly as it was</td><td>Clicking Rollback</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout note">
+        <h5>ℹ Note</h5>
+        <p>Every one of these calls requires the user to be logged in. None require any particular role — see §15.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 15 PERMISSIONS -->
+    <section id="permissions">
+      <p class="eyebrow">15 — Who Can Do What</p>
+      <h2 class="section-title">Permissions</h2>
+      <p class="section-intro">A short section, because there isn't much to say yet.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Action</th><th>Who can do it today</th></tr></thead>
+          <tbody>
+            <tr><td>View, Create, Edit, Delete, Deploy, Pause, Archive</td><td>Any logged-in user. There is no separate "viewer" vs. "editor" vs. "administrator" distinction anywhere in Strategy Builder.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout future">
+        <h5>◐ Future Extension</h5>
+        <p>Role- or permission-based restrictions (for example, limiting who can Deploy or Archive) are not yet built for this module, though the platform has the general building blocks for role and permission checks elsewhere.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 16 BEST PRACTICES -->
+    <section id="best-practices">
+      <p class="eyebrow">16 — Advice</p>
+      <h2 class="section-title">Best Practices</h2>
+      <div class="card-grid">
+        <div class="card">
+          <h4>✔ Only use the 6 active Entry types (+1 Confirmation)</h4>
+          <p>Building a strategy around SuperTrend, Donchian, ATR-entry, or Custom Rule will validate successfully but never produce a signal. Stick to EMA Cross, RSI, MACD, VWAP, Price Breakout, and Volume Breakout for anything meant to actually run.</p>
+        </div>
+        <div class="card">
+          <h4>✔ Treat Exit Rules as documentation for now</h4>
+          <p>Since no Exit Rule is evaluated at runtime (§08), don't rely on them to protect a paper-trading position — review outcomes manually until this is built.</p>
+        </div>
+        <div class="card">
+          <h4>✔ Publish before every meaningful change</h4>
+          <p>Only Publish creates a permanent, comparable version. Frequent small Drafts that are never published leave no trail to look back on.</p>
+        </div>
+        <div class="card">
+          <h4>✔ Fill in Market Selection completely before deploying</h4>
+          <p>Deploy will fail outright if the underlying/strike/expiry settings can't be resolved to a real, tradable contract.</p>
+        </div>
+        <div class="card">
+          <h4>✘ Common mistake — AND with too many conditions</h4>
+          <p>Every additional rule under AND makes a signal rarer. A section combining 4–5 conditions under AND may simply never fire in practice.</p>
+        </div>
+        <div class="card">
+          <h4>✘ Common mistake — assuming validation caught everything</h4>
+          <p>A strategy that passes Validate can still be entirely non-functional if it's built from not-yet-interpreted rule types. Validate checks structure, not trading logic.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 17 FAQ -->
+    <section id="faq">
+      <p class="eyebrow">17 — Frequently Asked Questions</p>
+      <h2 class="section-title">FAQ</h2>
+
+      <details>
+        <summary>Does Strategy Builder place real trades with real money?</summary>
+        <div class="details-body"><p>Not by itself. "Deploy to Paper" uses simulated money. Whether any order anywhere on the platform ever becomes a real broker order depends on a separate, platform-wide setting — see the warning in §11.</p></div>
+      </details>
+      <details>
+        <summary>Why didn't my strategy generate any signals today?</summary>
+        <div class="details-body"><p>Common reasons, in order of likelihood: it uses one or more rule types not yet interpreted by the engine (§07–§08); its AND-combined conditions are simply too strict to occur together; or its signals were generated but blocked further downstream, in the Decision Engine or Risk Engine (§12).</p></div>
+      </details>
+      <details>
+        <summary>What's the difference between Restore and Rollback on a version?</summary>
+        <div class="details-body"><p>Restore brings an old version's rules back as a fresh Draft, so you review and re-validate before it goes anywhere. Rollback is more direct — it brings the rules back <em>and</em> restores whatever status that version had at the time.</p></div>
+      </details>
+      <details>
+        <summary>Can I have "if A and B, or if C" logic in one section?</summary>
+        <div class="details-body"><p>Not today. Each section (Entry, Confirmation) has one AND/OR switch that applies to every enabled rule in it — no nested grouping exists yet.</p></div>
+      </details>
+      <details>
+        <summary>What happens to a strategy's saved history if I delete it?</summary>
+        <div class="details-body"><p>Nothing is destroyed. Deletion hides the strategy from the list; its record, its full version history, and its audit trail remain intact.</p></div>
+      </details>
+      <details>
+        <summary>Can different team members have different access levels?</summary>
+        <div class="details-body"><p>Not yet — see §15. Every logged-in user currently has the same access to every action.</p></div>
+      </details>
+      <details>
+        <summary>What happens if I edit a Published strategy?</summary>
+        <div class="details-body"><p>The screen warns you first. Saving the edit resets its status back to Draft — the previously published version stays intact in history, but the "live" definition is now considered unreviewed again.</p></div>
+      </details>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 18 LIMITATIONS -->
+    <section id="limitations">
+      <p class="eyebrow">18 — Being Upfront</p>
+      <h2 class="section-title">Limitations</h2>
+      <p class="section-intro">Drawn only from what the code actually shows — nothing speculative.</p>
+
+      <h4>Current limitations</h4>
+      <ul class="clean">
+        <li>Only 6 of 10 Entry rule types, 1 of 6 Confirmation types, and 0 of 8 Exit rule types are interpreted at runtime (§07–§08).</li>
+        <li>Exit Rules have no effect on live position management at all yet.</li>
+        <li>Rule combination logic is a single AND/OR switch per section — no nested condition groups.</li>
+        <li>Deploying to real-money "Live Trading" status exists as a label but does not by itself cause real orders — a separate platform-wide switch controls that, and there is no dedicated "Deploy to Live" UI action distinct from the paper deployment flow.</li>
+        <li>Almost no field-level validation exists on the Overview forms — most fields can be left blank without warning.</li>
+        <li>No role- or permission-based access control exists for this module.</li>
+        <li>"Equity" underlyings and "Futures" as a trading instrument are shown as options in the UI but are not resolvable — only Index/Options and Index/Underlying combinations work.</li>
+        <li>A restarted strategy always begins with no warm-up history for its indicators — there is no mechanism to backfill past candles.</li>
+      </ul>
+
+      <h4>Future extensions (named directly in the codebase's own documentation, not guessed)</h4>
+      <ul class="clean">
+        <li>Interpreting the remaining Entry/Confirmation rule types (SuperTrend, Donchian, ATR-based, Custom, and the other Confirmation types).</li>
+        <li>Interpreting Exit Rules at runtime and connecting them to position management.</li>
+        <li>Risk Rule attachment, Position Sizing, and Trade Management configuration panels within Strategy Builder — none exist yet.</li>
+        <li>A Template gallery for starting from a pre-built strategy — the underlying data model exists, but no screen uses it yet.</li>
+        <li>Import/Export of strategy definitions.</li>
+        <li>A dedicated, distinct "Deploy to Live" flow.</li>
+        <li>Scheduled deployment (starting/stopping a strategy automatically at set times).</li>
+      </ul>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 19 GLOSSARY -->
+    <section id="glossary">
+      <p class="eyebrow">19 — Plain-English Definitions</p>
+      <h2 class="section-title">Glossary</h2>
+      <dl class="glossary-grid">
+        <div class="glossary-item"><dt>Underlying</dt><dd>The index or stock an option contract is based on — e.g. NIFTY_50.</dd></div>
+        <div class="glossary-item"><dt>Strike Price</dt><dd>The fixed price at which an option contract allows a trade.</dd></div>
+        <div class="glossary-item"><dt>Option</dt><dd>A contract giving the right (not the obligation) to buy or sell the underlying at its strike price, by its expiry date.</dd></div>
+        <div class="glossary-item"><dt>Expiry</dt><dd>The date an option contract stops being valid.</dd></div>
+        <div class="glossary-item"><dt>ATM (At-the-Money)</dt><dd>An option whose strike price is closest to the underlying's current price.</dd></div>
+        <div class="glossary-item"><dt>ITM (In-the-Money)</dt><dd>An option that already has real value if exercised right now.</dd></div>
+        <div class="glossary-item"><dt>OTM (Out-of-the-Money)</dt><dd>An option that would have no value if exercised right now.</dd></div>
+        <div class="glossary-item"><dt>Candlestick / Candle</dt><dd>A summary of price movement over one time period (e.g. one 5-minute candle), showing the open, high, low, and close price.</dd></div>
+        <div class="glossary-item"><dt>Signal</dt><dd>A strategy's output for one candle: Buy Call, Buy Put, or Hold (do nothing).</dd></div>
+        <div class="glossary-item"><dt>Decision</dt><dd>The Decision Engine's verdict on a signal — Approved, Rejected, Wait, or Hold — after checking market conditions and confidence.</dd></div>
+        <div class="glossary-item"><dt>Risk</dt><dd>The safety check that runs after a decision is approved, confirming the trade fits within position-size and account-safety limits.</dd></div>
+        <div class="glossary-item"><dt>Position</dt><dd>An open trade — a contract currently held, not yet closed.</dd></div>
+        <div class="glossary-item"><dt>Paper Trading</dt><dd>Running a strategy against real market data with simulated (not real) money.</dd></div>
+        <div class="glossary-item"><dt>VWAP</dt><dd>Volume-Weighted Average Price — see §09.</dd></div>
+        <div class="glossary-item"><dt>EMA / SMA</dt><dd>Exponential / Simple Moving Average — see §09.</dd></div>
+        <div class="glossary-item"><dt>RSI</dt><dd>Relative Strength Index, a momentum indicator — see §09.</dd></div>
+        <div class="glossary-item"><dt>MACD</dt><dd>Moving Average Convergence/Divergence, a trend indicator — see §09.</dd></div>
+        <div class="glossary-item"><dt>ATR</dt><dd>Average True Range, a volatility measure — see §09.</dd></div>
+        <div class="glossary-item"><dt>Confidence Score</dt><dd>A 0–100 score the Decision Engine computes for a signal; it must meet a minimum before a trade is approved.</dd></div>
+        <div class="glossary-item"><dt>Cooldown</dt><dd>A short waiting period after a signal is acted on, before the same contract can be signaled again.</dd></div>
+        <div class="glossary-item"><dt>Builder Definition</dt><dd>The saved JSON record of everything configured in Strategy Builder for one strategy — its rules and settings.</dd></div>
+        <div class="glossary-item"><dt>Version Snapshot</dt><dd>A permanent, timestamped copy of a strategy's definition, taken on Publish or Create Version.</dd></div>
+      </dl>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- 20 SUMMARY -->
+    <section id="summary">
+      <p class="eyebrow">20 — In Short</p>
+      <h2 class="section-title">Summary</h2>
+      <p>Strategy Builder lets someone assemble a trading strategy from ready-made building blocks — Entry, Confirmation, and Exit rules — without writing code. A strategy moves through a clear, logged lifecycle from Draft to Validated to Published to Paper Trading, with a full, restorable version history at every step.</p>
+      <p>Six Entry rule types, one Confirmation type, and six underlying indicators (EMA, RSI, MACD, VWAP, plus SMA and ATR available elsewhere) are genuinely wired into live trading today; a further eleven rule types across Entry and Confirmation, and all eight Exit rule types, are present in the interface but not yet interpreted by the trading engine. Once deployed, a strategy is a real, active participant in the platform's full Decision → Risk → Execution safety chain — the same chain every strategy on the platform goes through, hand-coded or built here.</p>
+      <p>The clearest next steps for anyone extending this module are, in order of impact: interpreting the remaining Entry/Confirmation rule types, building real Exit Rule evaluation, and adding Risk Rule and Position Sizing configuration directly into the builder.</p>
+    </section>
+
+    <footer class="doc-footer">
+      <span>Strategy Builder — Product Documentation · v1.0</span>
+      <span>Generated 28 July 2026 · Read directly from the current codebase</span>
+    </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  // Theme toggle
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('[data-theme-choice]');
+  function setTheme(choice){
+    if(choice === 'light'){ root.setAttribute('data-theme','light'); }
+    else if(choice === 'dark'){ root.setAttribute('data-theme','dark'); }
+    else { root.removeAttribute('data-theme'); }
+    buttons.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try{ localStorage.setItem('sb-doc-theme', choice); }catch(e){}
+  }
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ setTheme(b.getAttribute('data-theme-choice')); });
+  });
+  try{
+    var saved = localStorage.getItem('sb-doc-theme');
+    if(saved){ setTheme(saved); }
+  }catch(e){}
+
+  // Active TOC highlighting
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var map = {};
+  links.forEach(function(l){ map[l.getAttribute('href').slice(1)] = l; });
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var id = entry.target.id;
+        if(entry.isIntersecting && map[id]){
+          links.forEach(function(l){ l.classList.remove('active'); });
+          map[id].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    sections.forEach(function(s){ obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

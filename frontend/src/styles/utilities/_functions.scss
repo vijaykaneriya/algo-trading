@@ -1,0 +1,6 @@
+// styles/utilities/_functions.scss — pure SCSS helper functions.
+
+/// Converts a pixel value to rem, assuming a 16px root font size.
+@function px-to-rem($px, $base: 16) {
+  @return calc($px / $base) * 1rem;
+}

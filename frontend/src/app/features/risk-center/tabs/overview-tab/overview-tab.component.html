@@ -1,0 +1,17 @@
+<div class="mb-3">
+  @if (marketOpen() !== null && withinTradingHours() !== null) {
+    <app-market-status-badge [marketOpen]="marketOpen()!" [withinTradingHours]="withinTradingHours()!" />
+  }
+</div>
+
+<app-risk-summary-cards
+  [riskLevel]="riskLevel()"
+  [latestRiskScore]="latestRiskScore()"
+  [wallet]="wallet()"
+  [marginUtilization]="marginUtilization()"
+  [limits]="limits()"
+  [config]="config()"
+  [exposure]="exposure()"
+  [violationsRecorded]="violationsRecorded()"
+  [lastRefreshedAt]="lastRefreshedAt()"
+/>

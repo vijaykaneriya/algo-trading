@@ -1,0 +1,7 @@
+<app-card title="Today's P&amp;L Trend">
+  @if (trades().length === 0) {
+    <app-empty-state icon="bi-graph-up" title="No completed trades yet" message="The cumulative P&L trend appears once trades close today." />
+  } @else {
+    <app-echart [option]="chartOption()" height="14rem" ariaLabel="Cumulative profit and loss across today's completed trades" />
+  }
+</app-card>

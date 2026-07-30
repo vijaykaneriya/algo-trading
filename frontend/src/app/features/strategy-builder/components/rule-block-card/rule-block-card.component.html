@@ -1,0 +1,35 @@
+<div
+  cdkDrag
+  [cdkDragData]="block()"
+  class="card mb-2 rule-block-card"
+  [class.border-primary]="selected()"
+  [class.opacity-50]="!block().enabled"
+  role="button"
+  tabindex="0"
+  (click)="selectClicked.emit()"
+  (keydown.enter)="selectClicked.emit()"
+>
+  <div class="card-body py-2 px-3">
+    <div class="d-flex align-items-center gap-2">
+      <span cdkDragHandle class="text-body-tertiary" style="cursor: grab" title="Drag to reorder">
+        <i class="bi bi-grip-vertical"></i>
+      </span>
+      <span class="fw-semibold flex-grow-1">{{ catalogEntry()?.label ?? block().type }}</span>
+      <button type="button" class="btn btn-sm btn-link p-0" [title]="collapsed() ? 'Expand' : 'Collapse'" (click)="collapseToggled.emit(); $event.stopPropagation()">
+        <i class="bi" [class.bi-chevron-down]="collapsed()" [class.bi-chevron-up]="!collapsed()"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-link p-0" [title]="block().enabled ? 'Disable' : 'Enable'" (click)="enabledToggled.emit(); $event.stopPropagation()">
+        <i class="bi" [class.bi-toggle-on]="block().enabled" [class.bi-toggle-off]="!block().enabled"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-link p-0" title="Clone" (click)="cloneClicked.emit(); $event.stopPropagation()">
+        <i class="bi bi-copy"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-link p-0 text-danger" title="Delete" (click)="deleteClicked.emit(); $event.stopPropagation()">
+        <i class="bi bi-trash"></i>
+      </button>
+    </div>
+    @if (!collapsed()) {
+      <div class="small text-body-secondary mt-1 ps-4">{{ paramSummary() }}</div>
+    }
+  </div>
+</div>

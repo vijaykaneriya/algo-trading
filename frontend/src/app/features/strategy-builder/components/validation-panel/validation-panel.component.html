@@ -1,0 +1,36 @@
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <h6 class="mb-0">Validation</h6>
+  <app-button variant="outline-primary" size="sm" [loading]="validating()" (clicked)="validateClicked.emit()">
+    <i class="bi bi-check2-circle me-1"></i>Validate
+  </app-button>
+</div>
+
+@if (dirty()) {
+  <p class="small text-body-secondary mb-2"><i class="bi bi-info-circle me-1"></i>You have unsaved changes — Save Draft before validating to check what's actually persisted.</p>
+}
+
+@if (result(); as r) {
+  @if (r.valid) {
+    <div class="alert alert-success small mb-2" role="alert"><i class="bi bi-check-circle me-1"></i>Valid — ready to Publish.</div>
+  } @else {
+    <div class="alert alert-danger small mb-2" role="alert"><i class="bi bi-x-circle me-1"></i>Not valid — fix the errors below before publishing.</div>
+  }
+  @if (r.errors.length > 0) {
+    <p class="small fw-semibold mb-1">Errors</p>
+    <ul class="small text-danger">
+      @for (error of r.errors; track error) {
+        <li>{{ error }}</li>
+      }
+    </ul>
+  }
+  @if (r.warnings.length > 0) {
+    <p class="small fw-semibold mb-1">Warnings</p>
+    <ul class="small text-warning">
+      @for (warning of r.warnings; track warning) {
+        <li>{{ warning }}</li>
+      }
+    </ul>
+  }
+} @else {
+  <p class="small text-body-secondary mb-0">Not yet validated in this session.</p>
+}

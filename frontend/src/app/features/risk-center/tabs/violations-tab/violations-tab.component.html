@@ -1,0 +1,15 @@
+<app-risk-center-toolbar
+  [filters]="filters()"
+  [rules]="rules()"
+  [resultCount]="violations().length"
+  (filtersChanged)="filtersChanged.emit($event)"
+  (exportClicked)="exportClicked.emit()"
+/>
+
+<app-risk-violations-table
+  [violations]="violations()"
+  [loading]="loading()"
+  [failed]="failed()"
+  (rowSelected)="violationSelected.emit($event)"
+  (retry)="retry.emit()"
+/>

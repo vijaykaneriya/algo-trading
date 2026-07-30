@@ -1,0 +1,12 @@
+<div class="page-header d-flex align-items-start justify-content-between mb-3">
+  <div>
+    <h4 class="page-header__title mb-0">{{ title() }}</h4>
+    @if (subtitle()) {
+      <p class="page-header__subtitle text-body-secondary mb-0">{{ subtitle() }}</p>
+    }
+  </div>
+
+  <div class="page-header__actions d-flex gap-2">
+    <ng-content select="[page-header-actions]" />
+  </div>
+</div>

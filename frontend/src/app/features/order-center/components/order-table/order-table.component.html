@@ -1,0 +1,82 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="2.25rem" [count]="8" />
+} @else if (failed()) {
+  <app-error-state title="Couldn't load orders" message="The order history request failed. Try again." (retry)="retry.emit()" />
+} @else if (orders().length === 0) {
+  <app-empty-state icon="bi-receipt" title="No orders found" message="No orders match the current filters, or none have been placed since the backend last started." />
+} @else {
+  <div class="table-responsive order-table__scroll">
+    <table class="table table-sm table-hover mb-0" aria-label="Order history">
+      <thead>
+        <tr>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('id')" (keydown.enter)="onSort('id')">
+            <span class="order-table__resize">Order ID <i class="bi" [class]="sortIcon('id')"></i></span>
+          </th>
+          <th scope="col">
+            <span class="order-table__resize">Broker Order ID</span>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('symbol')" (keydown.enter)="onSort('symbol')">
+            <span class="order-table__resize">Symbol <i class="bi" [class]="sortIcon('symbol')"></i></span>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('side')" (keydown.enter)="onSort('side')">
+            <span class="order-table__resize">Side <i class="bi" [class]="sortIcon('side')"></i></span>
+          </th>
+          <th scope="col" class="text-end" role="button" tabindex="0" (click)="onSort('quantity')" (keydown.enter)="onSort('quantity')">
+            <span class="order-table__resize">Qty <i class="bi" [class]="sortIcon('quantity')"></i></span>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('status')" (keydown.enter)="onSort('status')">
+            <span class="order-table__resize">Status <i class="bi" [class]="sortIcon('status')"></i></span>
+          </th>
+          <th scope="col" class="text-end" role="button" tabindex="0" (click)="onSort('filledPrice')" (keydown.enter)="onSort('filledPrice')">
+            <span class="order-table__resize">Filled Price <i class="bi" [class]="sortIcon('filledPrice')"></i></span>
+          </th>
+          <th
+            scope="col"
+            class="opacity-50"
+            title="Not available — OrderHistoryResponse doesn't serialize order_type, even though the DB row has it. See Execution tab for a best-effort value."
+          >
+            <span class="order-table__resize">Order Type</span>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('placedAt')" (keydown.enter)="onSort('placedAt')">
+            <span class="order-table__resize">Placed <i class="bi" [class]="sortIcon('placedAt')"></i></span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of pagedOrders(); track trackById($index, order)) {
+          <tr
+            role="button"
+            tabindex="0"
+            [class.table-active]="selectedOrderId() === order.id"
+            [attr.aria-selected]="selectedOrderId() === order.id"
+            (click)="rowSelected.emit(order.id)"
+            (keydown.enter)="rowSelected.emit(order.id)"
+          >
+            <td class="fw-semibold">{{ order.id }}</td>
+            <td>{{ order.brokerOrderId }}</td>
+            <td>{{ order.symbol }}</td>
+            <td>{{ order.side }}</td>
+            <td class="text-end">{{ order.quantity }}</td>
+            <td><app-order-status-badge [status]="order.status" /></td>
+            <td class="text-end">{{ order.filledPrice ?? '—' }}</td>
+            <td class="text-body-secondary" title="Not available — see table header">—</td>
+            <td>{{ order.placedAt | relativeTime }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-2">
+    <app-decision-pagination
+      [pageIndex]="pageIndex()"
+      [totalPages]="totalPages()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [totalCount]="sortedOrders().length"
+      itemLabel="orders"
+      (pageChanged)="onPageChange($event)"
+      (pageSizeChanged)="onPageSizeChange($event)"
+    />
+  </div>
+}

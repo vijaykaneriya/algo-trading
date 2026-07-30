@@ -1,0 +1,59 @@
+<app-page-container title="Order Management Center" subtitle="Monitor and audit the backend's Order Execution Engine — no order execution logic runs here.">
+  <app-order-center-header
+    [lastRefreshedAt]="orderCenterService.lastRefreshedAt()"
+    [loading]="orderCenterService.loading()"
+    [autoPollEnabled]="orderCenterService.autoPollEnabled()"
+    [pollIntervalMs]="orderCenterService.pollIntervalMs()"
+    (refreshClicked)="onRefresh()"
+    (autoPollToggled)="onAutoPollToggled($event)"
+  />
+
+  <div class="mb-3">
+    <app-order-summary-cards
+      [orders]="orderCenterService.orders()"
+      [avgExecutionTimeSeconds]="orderCenterService.avgExecutionTimeSeconds()"
+      [avgFillTimeSeconds]="orderCenterService.avgFillTimeSeconds()"
+      [brokerMode]="orderCenterService.brokerMode()"
+      [lastRefreshedAt]="orderCenterService.lastRefreshedAt()"
+    />
+  </div>
+
+  @if (orderCenterService.error()) {
+    <app-error-state [message]="orderCenterService.error()!" (retry)="onRefresh()" />
+  } @else {
+    <app-order-center-toolbar
+      [filters]="orderCenterService.filters()"
+      [resultCount]="orderCenterService.filteredOrders().length"
+      (filtersChanged)="onFiltersChanged($event)"
+      (exportClicked)="onExport()"
+    />
+
+    <app-order-table
+      [orders]="orderCenterService.filteredOrders()"
+      [loading]="orderCenterService.loading()"
+      [selectedOrderId]="orderCenterService.selectedOrderId()"
+      (rowSelected)="onRowSelected($event)"
+      (retry)="onRefresh()"
+    />
+  }
+
+  <app-order-center-footer
+    [lastRefreshedAt]="orderCenterService.lastRefreshedAt()"
+    [brokerMode]="orderCenterService.brokerMode()"
+    [pollIntervalMs]="orderCenterService.pollIntervalMs()"
+  />
+
+  <app-order-detail-dialog
+    [order]="orderCenterService.selectedOrder()"
+    [enrichment]="orderCenterService.enrichment()"
+    [enrichmentLoading]="orderCenterService.enrichmentLoading()"
+    [brokerMode]="orderCenterService.brokerMode()"
+    [auditEntries]="orderCenterService.auditEntries()"
+    [auditLoading]="orderCenterService.auditLoading()"
+    [cancelling]="cancelling()"
+    (closed)="onDialogClosed()"
+    (tabActivated)="onTabActivated($event)"
+    (recheckClicked)="onRecheckClicked()"
+    (cancelConfirmed)="onCancelConfirmed($event)"
+  />
+</app-page-container>

@@ -1,0 +1,63 @@
+<app-page-container title="Decision Center" subtitle="Visualize, audit, and explain the decisions the Decision Engine has generated — no trading logic runs here.">
+  <app-decision-center-header
+    [lastRefreshedAt]="decisionService.lastRefreshedAt()"
+    [loading]="decisionService.loading()"
+    [autoPollEnabled]="decisionService.autoPollEnabled()"
+    [pollIntervalMs]="decisionService.pollIntervalMs()"
+    (refreshClicked)="onRefresh()"
+    (autoPollToggled)="onAutoPollToggled($event)"
+  />
+
+  <div class="mb-3">
+    <app-decision-summary-cards [summary]="decisionService.summary()" />
+  </div>
+
+  @if (decisionService.error()) {
+    <app-error-state [message]="decisionService.error()!" (retry)="onRefresh()" />
+  } @else {
+    <app-decision-toolbar
+      [filters]="decisionService.filters()"
+      [strategyNames]="decisionService.distinctStrategyNames()"
+      [underlyings]="decisionService.distinctUnderlyings()"
+      [visibleColumns]="visibleColumns()"
+      [resultCount]="decisionService.filteredHistory().length"
+      (filtersChanged)="onFiltersChanged($event)"
+      (visibleColumnsChanged)="onVisibleColumnsChanged($event)"
+      (exportClicked)="onExport()"
+    />
+
+    <app-decision-table
+      [decisions]="decisionService.filteredHistory()"
+      [loading]="decisionService.historyLoading()"
+      [selectedKey]="decisionService.selectedKey()"
+      [visibleColumns]="visibleColumns()"
+      (rowSelected)="onRowSelected($event)"
+      (retry)="onRefresh()"
+    />
+  }
+
+  <app-decision-center-footer
+    [lastRefreshedAt]="decisionService.lastRefreshedAt()"
+    [config]="decisionService.config()"
+    [configLoading]="decisionService.configLoading()"
+    (reloadConfigClicked)="onReloadConfig()"
+  />
+</app-page-container>
+
+<app-decision-detail-dialog
+  [decision]="decisionService.selectedDecision()"
+  [config]="decisionService.config()"
+  [correlatedRisk]="decisionService.correlatedRisk()"
+  [correlatedExecution]="decisionService.correlatedExecution()"
+  [timelineEntries]="decisionService.timelineEntries()"
+  [riskLoading]="decisionService.riskHistoryLoading()"
+  [executionLoading]="decisionService.executionHistoryLoading()"
+  [auditEntries]="decisionService.auditEntries()"
+  [auditLoading]="decisionService.auditLoading()"
+  [strategySnapshot]="decisionService.strategySnapshot()"
+  [strategySnapshotLoading]="decisionService.strategySnapshotLoading()"
+  (closed)="onDialogClosed()"
+  (tabActivated)="onTabActivated($event)"
+  (riskRecheckClicked)="onRiskRecheck()"
+  (executionRecheckClicked)="onExecutionRecheck()"
+/>

@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="btn btn-sm btn-icon border-0"
+  [attr.aria-label]="active() ? 'Remove from favorites' : 'Add to favorites'"
+  [attr.aria-pressed]="active()"
+  (click)="onClick($event)"
+>
+  <i class="bi" [class.bi-star-fill]="active()" [class.bi-star]="!active()" [class.text-warning]="active()"></i>
+</button>

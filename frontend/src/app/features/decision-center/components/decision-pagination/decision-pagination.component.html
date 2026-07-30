@@ -1,0 +1,34 @@
+<nav class="d-flex flex-wrap align-items-center justify-content-between gap-2" aria-label="Decision table pagination">
+  <div class="small text-body-secondary">
+    Page {{ pageIndex() + 1 }} of {{ totalPages() }} · {{ totalCount() }} {{ itemLabel() }}
+  </div>
+
+  <div class="d-flex align-items-center gap-2">
+    <select class="form-select form-select-sm w-auto" aria-label="Rows per page" [value]="pageSize()" (change)="onPageSizeChange($event)">
+      @for (size of pageSizeOptions(); track size) {
+        <option [value]="size">{{ size }} / page</option>
+      }
+    </select>
+
+    <div class="btn-group btn-group-sm" role="group" aria-label="Page navigation">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="!canGoPrevious()"
+        (click)="pageChanged.emit(pageIndex() - 1)"
+        aria-label="Previous page"
+      >
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="!canGoNext()"
+        (click)="pageChanged.emit(pageIndex() + 1)"
+        aria-label="Next page"
+      >
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</nav>

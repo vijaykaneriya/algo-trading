@@ -1,0 +1,67 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="position-relative" style="min-width: 220px;">
+    <input
+      type="search"
+      class="form-control form-control-sm"
+      placeholder="Search name, category, owner…"
+      aria-label="Search strategies"
+      [value]="queryText()"
+      (input)="onSearchInput($event)"
+      (blur)="onSearchBlur()"
+      (focus)="suggestionsOpen.set(queryText().trim().length > 0)"
+    />
+    @if (suggestionsOpen() && (suggestions().length > 0 || recentSearches().length > 0)) {
+      <div class="list-group position-absolute w-100 shadow-sm" style="z-index: 10;">
+        @for (name of suggestions(); track name) {
+          <button type="button" class="list-group-item list-group-item-action py-1" (mousedown)="selectSuggestion(name)">
+            <i class="bi bi-search me-1"></i>{{ name }}
+          </button>
+        }
+        @if (suggestions().length === 0) {
+          @for (query of recentSearches(); track query) {
+            <button type="button" class="list-group-item list-group-item-action py-1 text-body-secondary" (mousedown)="selectRecentSearch(query)">
+              <i class="bi bi-clock-history me-1"></i>{{ query }}
+            </button>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by category" (change)="onCategoryChange($event)">
+    <option value="" [selected]="filters().category === null">All Categories</option>
+    @for (category of categories(); track category) {
+      <option [value]="category" [selected]="filters().category === category">{{ category }}</option>
+    }
+  </select>
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by status" (change)="onStatusChange($event)">
+    <option value="" [selected]="filters().status === null">All Statuses</option>
+    @for (status of statuses; track status) {
+      <option [value]="status" [selected]="filters().status === status">{{ status }}</option>
+    }
+  </select>
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by health" (change)="onHealthChange($event)">
+    <option value="" [selected]="filters().health === null">All Health</option>
+    @for (health of healths; track health) {
+      <option [value]="health" [selected]="filters().health === health">{{ health }}</option>
+    }
+  </select>
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by execution mode" (change)="onExecutionModeChange($event)">
+    <option value="" [selected]="filters().executionMode === null">All Execution Modes</option>
+    @for (mode of executionModes(); track mode) {
+      <option [value]="mode" [selected]="filters().executionMode === mode">{{ mode }}</option>
+    }
+  </select>
+
+  <app-button variant="outline-secondary" size="sm" (clicked)="clearFilters()">Clear</app-button>
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <app-badge variant="info" pill>{{ enabledCount() }}/{{ totalCount() }} enabled</app-badge>
+    <app-button variant="outline-primary" size="sm" [loading]="refreshing()" (clicked)="refreshClicked.emit()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </app-button>
+  </div>
+</div>

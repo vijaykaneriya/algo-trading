@@ -1,0 +1,20 @@
+// styles/themes/_dark.scss
+//
+// Anything beyond what Bootstrap's own `data-bs-theme="dark"` support
+// already re-themes automatically (most component colors are handled by
+// Bootstrap itself once $enable-dark-mode is on — see _variables.scss).
+// This file only holds the small set of custom, non-Bootstrap surfaces
+// this app introduces (the shell regions) that need their own explicit
+// dark-mode colors.
+
+[data-bs-theme='dark'] {
+  --app-shell-bg: #0b1220;
+  --app-surface-bg: #111827;
+  --app-border-color: #1f2937;
+}
+
+[data-bs-theme='light'] {
+  --app-shell-bg: #f1f5f9;
+  --app-surface-bg: #ffffff;
+  --app-border-color: #e2e8f0;
+}

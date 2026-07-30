@@ -1,0 +1,61 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="4" />
+} @else if (correlation().matchType === 'not-attempted') {
+  <div class="alert alert-secondary small mb-0">
+    <i class="bi bi-info-circle me-1"></i>
+    Execution correlation is only attempted for APPROVED decisions.
+  </div>
+} @else if (correlation().matchType === 'not-found') {
+  <div class="alert alert-secondary small mb-3">
+    <i class="bi bi-info-circle me-1"></i>
+    No execution found for this instrument within {{ correlation().windowSeconds }}s after this decision.
+  </div>
+  <app-button variant="outline-secondary" size="sm" (clicked)="recheckClicked.emit()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Re-check correlation
+  </app-button>
+} @else if (correlation().result; as execution) {
+  <div class="alert alert-warning small mb-3">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    Best-effort match by symbol + time (within {{ correlation().windowSeconds }}s of decision) — there is no shared ID
+    with this decision, so this is not a verified, authoritative link.
+  </div>
+
+  <dl class="row mb-3">
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8">{{ execution.status }}</dd>
+
+    <dt class="col-sm-4">Phase</dt>
+    <dd class="col-sm-8">{{ execution.phase }}</dd>
+
+    <dt class="col-sm-4">Broker Order ID</dt>
+    <dd class="col-sm-8">{{ execution.brokerOrderId }}</dd>
+
+    <dt class="col-sm-4">Side / Type</dt>
+    <dd class="col-sm-8">{{ execution.side }} / {{ execution.orderType }}</dd>
+
+    <dt class="col-sm-4">Quantity Filled</dt>
+    <dd class="col-sm-8">{{ execution.filledQuantity }} / {{ execution.quantity }}</dd>
+
+    <dt class="col-sm-4">Average Price</dt>
+    <dd class="col-sm-8">{{ execution.averagePrice ?? '—' }}</dd>
+
+    <dt class="col-sm-4">Submitted</dt>
+    <dd class="col-sm-8">{{ execution.submittedAt | relativeTime }}</dd>
+
+    <dt class="col-sm-4">Retry Count</dt>
+    <dd class="col-sm-8">{{ execution.retryCount }}</dd>
+
+    @if (execution.rejectionReason) {
+      <dt class="col-sm-4">Rejection Reason</dt>
+      <dd class="col-sm-8">{{ execution.rejectionReason }}</dd>
+    }
+  </dl>
+
+  <dl class="row mb-0 opacity-50">
+    <dt class="col-sm-4">Execution Queue Position</dt>
+    <dd class="col-sm-8"><i class="bi bi-slash-circle me-1"></i>Not available — no queue concept exists in the backend.</dd>
+
+    <dt class="col-sm-4">Broker Availability</dt>
+    <dd class="col-sm-8"><i class="bi bi-slash-circle me-1"></i>Not available — no such field exists on ExecutionResultResponse.</dd>
+  </dl>
+}

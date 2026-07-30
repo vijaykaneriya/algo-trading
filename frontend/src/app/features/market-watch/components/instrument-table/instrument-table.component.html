@@ -1,0 +1,69 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="2.25rem" [count]="8" />
+} @else if (failed()) {
+  <app-error-state title="Couldn't load instruments" message="The instrument watchlist request failed. Try again." (retry)="retry.emit()" />
+} @else if (instruments().length === 0) {
+  <app-empty-state icon="bi-search" title="No instruments found" message="Try a different search or filter." />
+} @else {
+  <div class="table-responsive instrument-table__scroll">
+    <table class="table table-sm table-hover mb-0" aria-label="Instrument watchlist">
+      <thead>
+        <tr>
+          <th scope="col" class="text-center" style="width: 2.5rem">
+            <span class="visually-hidden">Favorite</span>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('tradingSymbol')" (keydown.enter)="onSort('tradingSymbol')">
+            Symbol <i class="bi" [class]="sortIcon('tradingSymbol')"></i>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('exchange')" (keydown.enter)="onSort('exchange')">
+            Exchange <i class="bi" [class]="sortIcon('exchange')"></i>
+          </th>
+          <th scope="col" class="text-end" role="button" tabindex="0" (click)="onSort('lastPrice')" (keydown.enter)="onSort('lastPrice')">
+            LTP <i class="bi" [class]="sortIcon('lastPrice')"></i>
+          </th>
+          <th scope="col" class="text-end" role="button" tabindex="0" (click)="onSort('change')" (keydown.enter)="onSort('change')">
+            Change <i class="bi" [class]="sortIcon('change')"></i>
+          </th>
+          <th scope="col" class="text-end">Open</th>
+          <th scope="col" class="text-end">High</th>
+          <th scope="col" class="text-end">Low</th>
+          <th scope="col" class="text-end">Close</th>
+          <th scope="col" class="text-end" role="button" tabindex="0" (click)="onSort('volume')" (keydown.enter)="onSort('volume')">
+            Volume <i class="bi" [class]="sortIcon('volume')"></i>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('status')" (keydown.enter)="onSort('status')">
+            Status <i class="bi" [class]="sortIcon('status')"></i>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (instrument of sortedInstruments(); track trackByKey($index, instrument)) {
+          <tr
+            role="button"
+            tabindex="0"
+            [class.table-active]="selectedKey() === instrument.key"
+            [attr.aria-selected]="selectedKey() === instrument.key"
+            (click)="rowSelected.emit(instrument.key)"
+            (keydown.enter)="rowSelected.emit(instrument.key)"
+          >
+            <td class="text-center" (click)="$event.stopPropagation()">
+              <app-favorite-button [active]="favoriteKeys().has(instrument.key)" (toggled)="favoriteToggled.emit(instrument.key)" />
+            </td>
+            <td class="fw-semibold">{{ instrument.tradingSymbol }}</td>
+            <td>{{ instrument.exchange }}</td>
+            <td class="text-end">{{ instrument.lastPrice | currencyCompact }}</td>
+            <td class="text-end">
+              <app-price-change-badge [change]="instrument.change" [changePercent]="instrument.changePercent" />
+            </td>
+            <td class="text-end">{{ instrument.open | currencyCompact }}</td>
+            <td class="text-end">{{ instrument.high | currencyCompact }}</td>
+            <td class="text-end">{{ instrument.low | currencyCompact }}</td>
+            <td class="text-end">{{ instrument.close | currencyCompact }}</td>
+            <td class="text-end">{{ instrument.volume ?? '—' }}</td>
+            <td>{{ instrument.status | humanizeEnum }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

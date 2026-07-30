@@ -1,0 +1,40 @@
+@if (block(); as b) {
+  @if (catalogEntry(); as entry) {
+    <h6>{{ entry.label }}</h6>
+    <p class="small text-body-secondary">{{ entry.description }}</p>
+    <form [formGroup]="form">
+      @for (field of entry.params; track field.key) {
+        <div class="mb-3">
+          <label class="form-label d-flex align-items-center gap-1" [for]="'prop-' + field.key">
+            {{ field.label }}
+            <app-info-icon [text]="field.help" />
+          </label>
+          @switch (field.inputType) {
+            @case ('number') {
+              <input [id]="'prop-' + field.key" type="number" class="form-control form-control-sm" [formControlName]="field.key" />
+            }
+            @case ('boolean') {
+              <div class="form-check form-switch">
+                <input [id]="'prop-' + field.key" class="form-check-input" type="checkbox" role="switch" [formControlName]="field.key" />
+              </div>
+            }
+            @case ('select') {
+              <select [id]="'prop-' + field.key" class="form-select form-select-sm" [formControlName]="field.key">
+                @for (option of field.options; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+            }
+            @default {
+              <input [id]="'prop-' + field.key" type="text" class="form-control form-control-sm" [formControlName]="field.key" />
+            }
+          }
+        </div>
+      }
+    </form>
+  } @else {
+    <p class="small text-body-secondary mb-0">Unknown rule type '{{ b.type }}'.</p>
+  }
+} @else {
+  <app-empty-state icon="bi-sliders" title="No block selected" message="Select a rule block to edit its parameters." />
+}

@@ -1,0 +1,34 @@
+.status-indicator__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  display: inline-block;
+  background-color: var(--bs-secondary);
+
+  &[data-tone='success'] {
+    background-color: var(--bs-success);
+  }
+  &[data-tone='warning'] {
+    background-color: var(--bs-warning);
+  }
+  &[data-tone='danger'] {
+    background-color: var(--bs-danger);
+  }
+  &[data-tone='info'] {
+    background-color: var(--bs-info);
+  }
+
+  &--pulse {
+    animation: status-indicator-pulse 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes status-indicator-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}

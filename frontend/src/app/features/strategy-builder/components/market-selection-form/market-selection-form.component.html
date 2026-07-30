@@ -1,0 +1,194 @@
+<form [formGroup]="form" class="row g-3">
+  <div class="col-12">
+    <h6 class="text-body-secondary d-flex align-items-center gap-1 mb-0">
+      Instrument Selection
+      <app-info-icon text="What this strategy actually trades once a signal fires — resolved automatically into a real, tradable contract. See Strategy Builder README for how this differs from the deprecated Symbol field below." />
+    </h6>
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label d-flex align-items-center gap-1" for="market-underlying-type">
+      Underlying Type
+      <app-info-icon text="Index (NIFTY, BANKNIFTY, etc.) or Equity. Equity is present but not yet resolvable — index support is real today." />
+    </label>
+    <select id="market-underlying-type" class="form-select" formControlName="underlyingType">
+      <option value="">—</option>
+      @for (option of underlyingTypeOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label d-flex align-items-center gap-1" for="market-underlying">
+      Underlying
+      <app-info-icon text="The real, resolvable underlying this strategy trades — server-driven list, no security IDs ever entered by hand." />
+    </label>
+    @if (showEquityPlaceholder()) {
+      <select id="market-underlying" class="form-select" disabled>
+        <option>Equity search — coming soon</option>
+      </select>
+    } @else {
+      <select id="market-underlying" class="form-select" formControlName="underlying">
+        <option value="">—</option>
+        @for (u of underlyings(); track u.code) {
+          <option [value]="u.code">{{ u.displayName }}</option>
+        }
+      </select>
+    }
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label d-flex align-items-center gap-1" for="market-trading-instrument">
+      Trading Instrument
+      <app-info-icon text="Options is fully resolved to a real contract today. Underlying (direct) and Futures are present but Futures does not resolve yet — see info icons on each option." />
+    </label>
+    <select id="market-trading-instrument" class="form-select" formControlName="tradingInstrument">
+      <option value="">—</option>
+      @for (option of tradingInstrumentOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+
+  @if (showOptionsFields()) {
+    <div class="col-md-4">
+      <label class="form-label d-flex align-items-center gap-1" for="market-option-direction">
+        Option Direction
+        <app-info-icon text="Signal decides: trades whichever direction the strategy's own entry rules produce. CALL only / PUT only: a filter — a signal in the other direction is skipped, never redirected." />
+      </label>
+      <select id="market-option-direction" class="form-select" formControlName="optionDirection">
+        <option value="">—</option>
+        @for (option of optionDirectionOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label d-flex align-items-center gap-1" for="market-strike-selection">
+        Strike Selection
+        <app-info-icon text="ATM+/-N is N strike intervals from ATM regardless of direction. ITM/OTM/Deep ITM/Deep OTM are CALL/PUT-aware — a CALL is ITM below spot, a PUT is ITM above spot." />
+      </label>
+      <select id="market-strike-selection" class="form-select" formControlName="strikeSelection">
+        <option value="">—</option>
+        @for (option of strikeSelectionOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (showCustomOffset()) {
+      <div class="col-md-4">
+        <label class="form-label d-flex align-items-center gap-1" for="market-strike-custom-offset">
+          Custom Offset
+          <app-info-icon text="Number of strike intervals from ATM — positive above spot, negative below (e.g. 2 or -3)." />
+        </label>
+        <input id="market-strike-custom-offset" type="number" class="form-control" formControlName="strikeCustomOffset" placeholder="e.g. 2" />
+      </div>
+    }
+
+    <div class="col-md-4">
+      <label class="form-label d-flex align-items-center gap-1" for="market-expiry-selection">
+        Expiry Selection
+        <app-info-icon text="Chosen only from expiries the exchange actually reports. For indices without weekly expiries anymore, Current Weekly and Monthly resolve to the same real date — expected, not a bug." />
+      </label>
+      <select id="market-expiry-selection" class="form-select" formControlName="expirySelection">
+        <option value="">—</option>
+        @for (option of expirySelectionOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (showCustomExpiry()) {
+      <div class="col-md-4">
+        <label class="form-label d-flex align-items-center gap-1" for="market-expiry-custom-date">
+          Custom Expiry Date
+          <app-info-icon text="Must be a date the exchange actually reports as a real expiry, or resolution will fail at signal time — this is not validated until then." />
+        </label>
+        <input id="market-expiry-custom-date" type="date" class="form-control" formControlName="expiryCustomDate" />
+      </div>
+    }
+  }
+
+  <div class="col-12"><hr class="my-0" /></div>
+
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="market-symbol">
+      Symbol <span class="text-body-tertiary">(auto-derived)</span>
+      <app-info-icon text="Deprecated, read-only — the resolved candle-feed instrument. Derived automatically from Underlying at deploy time; never type a security_id here. Shown so a legacy pre-framework strategy's value stays visible." />
+    </label>
+    <input id="market-symbol" type="text" class="form-control" formControlName="symbol" readonly placeholder="Derived from Underlying at deploy time" />
+  </div>
+  <div class="col-md-4">
+    <label class="form-label d-flex align-items-center gap-1" for="market-exchange">
+      Exchange
+      <app-info-icon text="Which exchange this strategy's instrument trades on." />
+    </label>
+    <select id="market-exchange" class="form-select" formControlName="exchange">
+      <option value="">—</option>
+      <option value="NSE">NSE</option>
+      <option value="BSE">BSE</option>
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label d-flex align-items-center gap-1" for="market-segment">
+      Segment
+      <app-info-icon text="The instrument segment — Equity, Options, or Futures." />
+    </label>
+    <select id="market-segment" class="form-select" formControlName="segment">
+      <option value="">—</option>
+      <option value="EQUITY">Equity</option>
+      <option value="OPTIONS">Options</option>
+      <option value="FUTURES">Futures</option>
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label d-flex align-items-center gap-1" for="market-instrument-type">
+      Instrument Type
+      <app-info-icon text="A free-form instrument-type tag (e.g. INDEX_OPTION) — informational only, not validated against a fixed list." />
+    </label>
+    <input id="market-instrument-type" type="text" class="form-control" formControlName="instrumentType" placeholder="e.g. INDEX_OPTION" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="market-watchlist">
+      Watchlist
+      <app-info-icon text="Name of a watchlist this strategy should draw candidates from — no real Watchlist integration exists yet, so this is framework-only." />
+    </label>
+    <input id="market-watchlist" type="text" class="form-control" formControlName="watchlist" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="market-scanner-source">
+      Scanner Source
+      <app-info-icon text="Name of a scanner feed this strategy should draw candidates from — no real Scanner integration exists yet, so this is framework-only." />
+    </label>
+    <input id="market-scanner-source" type="text" class="form-control" formControlName="scannerSource" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="market-trading-session">
+      Trading Session
+      <app-info-icon text="Restricts this strategy to a portion of the trading day." />
+    </label>
+    <select id="market-trading-session" class="form-select" formControlName="tradingSession">
+      <option value="">—</option>
+      <option value="ANY">Any</option>
+      <option value="MORNING">Morning</option>
+      <option value="AFTERNOON">Afternoon</option>
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="market-allowed-days">
+      Allowed Days <span class="text-body-tertiary">(comma-separated, e.g. MON, TUE)</span>
+      <app-info-icon text="Weekday codes this strategy is allowed to run on — leave blank to allow every day." />
+    </label>
+    <input id="market-allowed-days" type="text" class="form-control" formControlName="allowedDaysCsv" />
+  </div>
+  <div class="col-12">
+    <label class="form-label d-flex align-items-center gap-1" for="market-context">
+      Market Context
+      <app-info-icon text="A free-form market-regime tag (e.g. TRENDING, RANGE_BOUND) — informational only, not read by any engine yet." />
+    </label>
+    <input id="market-context" type="text" class="form-control" formControlName="marketContext" placeholder="e.g. TRENDING, RANGE_BOUND" />
+  </div>
+</form>

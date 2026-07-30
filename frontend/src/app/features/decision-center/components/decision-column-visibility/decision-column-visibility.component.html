@@ -1,0 +1,27 @@
+<div class="dropdown">
+  <button
+    type="button"
+    class="btn btn-outline-secondary btn-sm dropdown-toggle"
+    [class.show]="open()"
+    (click)="toggleOpen()"
+    aria-haspopup="true"
+    [attr.aria-expanded]="open()"
+  >
+    <i class="bi bi-layout-three-columns me-1"></i>Columns
+  </button>
+  <ul class="dropdown-menu" [class.show]="open()">
+    @for (column of columns; track column.key) {
+      <li>
+        <label class="dropdown-item form-check mb-0">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            [checked]="isVisible(column.key)"
+            (change)="toggleColumn(column.key)"
+          />
+          <span class="form-check-label">{{ column.label }}</span>
+        </label>
+      </li>
+    }
+  </ul>
+</div>

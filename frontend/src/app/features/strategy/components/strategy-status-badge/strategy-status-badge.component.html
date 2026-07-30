@@ -1,0 +1,4 @@
+<app-badge [variant]="statusVariant()" pill>{{ status() }}</app-badge>
+@if (showHealth()) {
+  <app-badge [variant]="healthVariant()" pill>{{ health() }}</app-badge>
+}

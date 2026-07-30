@@ -1,0 +1,59 @@
+@if (enrichmentLoading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="4" />
+} @else {
+  <ol class="list-unstyled mb-3">
+    <li class="d-flex gap-2 mb-2">
+      <i class="bi bi-plus-circle text-success"></i>
+      <div>
+        <div class="fw-semibold">Placed</div>
+        <div class="small text-body-secondary">{{ order().placedAt | relativeTime }}</div>
+      </div>
+    </li>
+
+    @if (enrichment().detail; as detail) {
+      @if (detail.submittedAt) {
+        <li class="d-flex gap-2 mb-2">
+          <i class="bi bi-send text-info"></i>
+          <div>
+            <div class="fw-semibold">Submitted</div>
+            <div class="small text-body-secondary">{{ detail.submittedAt | relativeTime }}</div>
+          </div>
+        </li>
+      }
+      @if (detail.acceptedAt) {
+        <li class="d-flex gap-2 mb-2">
+          <i class="bi bi-check2 text-info"></i>
+          <div>
+            <div class="fw-semibold">Broker Acknowledged</div>
+            <div class="small text-body-secondary">{{ detail.acceptedAt | relativeTime }}</div>
+          </div>
+        </li>
+      }
+      @if (detail.completedAt) {
+        <li class="d-flex gap-2 mb-2">
+          <i class="bi bi-flag text-success"></i>
+          <div>
+            <div class="fw-semibold">Completed — {{ detail.status }}</div>
+            <div class="small text-body-secondary">{{ detail.completedAt | relativeTime }}</div>
+          </div>
+        </li>
+      }
+      <li class="d-flex gap-2 mb-2">
+        <i class="bi bi-arrow-repeat text-body-secondary"></i>
+        <div>
+          <div class="fw-semibold">Current Phase</div>
+          <div class="small text-body-secondary">{{ detail.phase }}</div>
+        </div>
+      </li>
+    } @else {
+      <li class="small text-body-secondary">No in-memory execution record matched — only the "Placed" event above is known.</li>
+    }
+  </ol>
+
+  <div class="alert alert-secondary small mb-0">
+    <i class="bi bi-info-circle me-1"></i>
+    No discrete "Risk Approved" / "Broker Accepted" / "Exchange Accepted" / "Queued" events exist anywhere in the
+    backend — <code>ExecutionPhase</code> transitions are enforced in code but never individually timestamped or
+    persisted. Only the milestones above are ever real.
+  </div>
+}

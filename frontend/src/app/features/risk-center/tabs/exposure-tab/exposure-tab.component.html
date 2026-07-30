@@ -1,0 +1,74 @@
+<div class="alert alert-secondary small mb-3">
+  <i class="bi bi-shield-check me-1"></i>
+  Portfolio Exposure (genuinely backend-computed):
+  <strong>{{ limits() ? (limits()!.portfolioExposurePercent | percentageFormat: 1) : 'Not available — no snapshot yet' }}</strong>
+</div>
+
+<div class="alert alert-info small mb-4">
+  <i class="bi bi-info-circle me-1"></i>
+  Everything below is <strong>aggregated client-side from live positions</strong> (Σ current_price × quantity) — not a
+  backend-computed figure.
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <h6>By Instrument</h6>
+    @if (exposure().byInstrument.length === 0) {
+      <p class="text-body-secondary small">No open positions.</p>
+    } @else {
+      <table class="table table-sm">
+        <thead><tr><th>Symbol</th><th class="text-end">Notional</th></tr></thead>
+        <tbody>
+          @for (row of exposure().byInstrument; track row.symbol) {
+            <tr><td>{{ row.symbol }}</td><td class="text-end">{{ row.notional | number: '1.0-2' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <div class="col-12 col-md-4">
+    <h6>By Strategy</h6>
+    @if (exposure().byStrategy.length === 0) {
+      <p class="text-body-secondary small">No open positions.</p>
+    } @else {
+      <table class="table table-sm">
+        <thead><tr><th>Strategy</th><th class="text-end">Notional</th></tr></thead>
+        <tbody>
+          @for (row of exposure().byStrategy; track row.strategyName) {
+            <tr><td>{{ row.strategyName }}</td><td class="text-end">{{ row.notional | number: '1.0-2' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <div class="col-12 col-md-4">
+    <h6>By Underlying</h6>
+    @if (exposure().byUnderlying.length === 0) {
+      <p class="text-body-secondary small">No open positions.</p>
+    } @else {
+      <table class="table table-sm">
+        <thead><tr><th>Underlying</th><th class="text-end">Notional</th></tr></thead>
+        <tbody>
+          @for (row of exposure().byUnderlying; track row.underlying) {
+            <tr><td>{{ row.underlying }}</td><td class="text-end">{{ row.notional | number: '1.0-2' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<dl class="row mb-0">
+  <dt class="col-sm-4">Long / Short Breakdown</dt>
+  <dd class="col-sm-8 text-body-secondary">
+    N/A — this platform only ever buys options (long-only by construction); a Long/Short split would always read
+    100% / 0%.
+  </dd>
+
+  <dt class="col-sm-4">Sector Exposure</dt>
+  <dd class="col-sm-8 text-body-secondary">
+    N/A — single-underlying (NIFTY) options platform, no sector concept exists.
+  </dd>
+</dl>

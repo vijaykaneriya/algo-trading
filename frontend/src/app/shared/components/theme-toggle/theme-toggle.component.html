@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="btn btn-sm btn-icon"
+  [attr.aria-label]="'Theme: ' + theme.mode() + '. Click to change.'"
+  [title]="'Theme: ' + theme.mode()"
+  (click)="cycle()"
+>
+  <i class="bi" [class]="iconFor(theme.mode())"></i>
+</button>

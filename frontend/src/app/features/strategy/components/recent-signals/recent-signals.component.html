@@ -1,0 +1,40 @@
+<app-card [title]="title()">
+  @if (loading()) {
+    <app-skeleton-loader shape="rect" height="160px" />
+  } @else if (signals().length === 0) {
+    <app-empty-state icon="bi-broadcast" title="No recent signals" message="Signals will appear here as strategies evaluate candles." />
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0" aria-label="Recent strategy signals">
+        <thead>
+          <tr>
+            <th scope="col">Timestamp</th>
+            <th scope="col">Instrument</th>
+            <th scope="col">Signal Type</th>
+            <th scope="col">Confidence</th>
+            <th scope="col">Decision Status</th>
+            <th scope="col">Execution Status</th>
+            <th scope="col">Reason</th>
+            <th scope="col">Current State</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (signal of signals(); track trackById($index, signal)) {
+            <tr>
+              <td>{{ signal.timestamp | relativeTime }}</td>
+              <td>{{ signal.instrument }}</td>
+              <td>{{ signal.signalType }}</td>
+              <td>{{ signal.confidence | percentageFormat }}</td>
+              <td>{{ signal.decisionStatus ?? '—' }}</td>
+              <td>{{ signal.executionStatus ?? '—' }}</td>
+              <td class="text-truncate" style="max-width: 220px;" [title]="signal.reason.join(', ')">
+                {{ signal.reason.join(', ') || '—' }}
+              </td>
+              <td>{{ signal.currentState ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>

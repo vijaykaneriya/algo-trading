@@ -1,0 +1,85 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="2.25rem" [count]="6" />
+} @else if (failed()) {
+  <app-error-state title="Couldn't load strategies" message="The strategy list request failed. Try again." (retry)="retry.emit()" />
+} @else if (strategies().length === 0) {
+  <app-empty-state icon="bi-tools" title="No strategies yet" message="Create your first strategy to start building rules." />
+} @else {
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0" aria-label="Strategies">
+      <thead>
+        <tr>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('name')" (keydown.enter)="onSort('name')">
+            Name <i class="bi" [class]="sortIcon('name')"></i>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('category')" (keydown.enter)="onSort('category')">
+            Category <i class="bi" [class]="sortIcon('category')"></i>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('builderStatus')" (keydown.enter)="onSort('builderStatus')">
+            Builder Status <i class="bi" [class]="sortIcon('builderStatus')"></i>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('version')" (keydown.enter)="onSort('version')">
+            Version <i class="bi" [class]="sortIcon('version')"></i>
+          </th>
+          <th scope="col" title="The existing Strategy Management runtime status — RUNNING only means signals actually generate if this strategy is also a registered backend class.">
+            Runtime
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('updatedAt')" (keydown.enter)="onSort('updatedAt')">
+            Updated <i class="bi" [class]="sortIcon('updatedAt')"></i>
+          </th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (strategy of pagedStrategies(); track trackByName($index, strategy)) {
+          <tr>
+            @if (strategy.builderDefinition !== null) {
+              <td class="fw-semibold" role="button" tabindex="0" (click)="opened.emit(strategy.name)" (keydown.enter)="opened.emit(strategy.name)">
+                {{ strategy.name }}
+              </td>
+            } @else {
+              <td class="fw-semibold text-body-secondary" title="Not authored in the builder — a pre-registered backend class, not editable here.">
+                {{ strategy.name }}
+              </td>
+            }
+            <td>{{ strategy.category }}</td>
+            <td><app-builder-status-badge [status]="strategy.builderStatus" /></td>
+            <td>{{ strategy.version }}</td>
+            <td>
+              <span class="small text-body-secondary" [title]="strategy.isRegistered ? 'Registered — generates real signals' : 'Not registered — rules are persisted but not yet interpreted by the backend'">
+                {{ strategy.status }}@if (!strategy.isRegistered) {
+                  <i class="bi bi-exclamation-triangle text-warning ms-1"></i>
+                }
+              </span>
+            </td>
+            <td>{{ strategy.updatedAt | relativeTime }}</td>
+            <td class="text-end">
+              @if (strategy.builderDefinition !== null) {
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-secondary" title="Open" (click)="opened.emit(strategy.name)"><i class="bi bi-pencil-square"></i></button>
+                  <button type="button" class="btn btn-outline-secondary" title="Clone" (click)="cloneClicked.emit(strategy.name)"><i class="bi bi-copy"></i></button>
+                  <button type="button" class="btn btn-outline-danger" title="Delete" (click)="deleteClicked.emit(strategy.name)"><i class="bi bi-trash"></i></button>
+                </div>
+              } @else {
+                <span class="small text-body-tertiary" title="Not authored in the builder — no create/clone/delete actions apply here.">—</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-2">
+    <app-decision-pagination
+      [pageIndex]="pageIndex()"
+      [totalPages]="totalPages()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [totalCount]="sortedStrategies().length"
+      itemLabel="strategies"
+      (pageChanged)="onPageChange($event)"
+      (pageSizeChanged)="onPageSizeChange($event)"
+    />
+  </div>
+}

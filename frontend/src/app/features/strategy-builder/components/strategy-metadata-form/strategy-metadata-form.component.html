@@ -1,0 +1,59 @@
+<form [formGroup]="form" class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="meta-author">
+      Author
+      <app-info-icon text="Free-text label for who owns this strategy — not tied to a user account, informational only." />
+    </label>
+    <input id="meta-author" type="text" class="form-control" formControlName="author" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="meta-priority">
+      Priority
+      <app-info-icon text="Advisory ordering hint for when multiple strategies could act on the same signal — not enforced by any engine yet." />
+    </label>
+    <input id="meta-priority" type="number" class="form-control" formControlName="priority" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="meta-tags">
+      Tags <span class="text-body-tertiary">(comma-separated)</span>
+      <app-info-icon text="Free-text labels for organizing/searching strategies — no effect on execution." />
+    </label>
+    <input id="meta-tags" type="text" class="form-control" formControlName="tagsCsv" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="meta-exchanges">
+      Supported Exchanges <span class="text-body-tertiary">(comma-separated)</span>
+      <app-info-icon text="Documents which exchanges this strategy is designed for — informational only, not enforced at runtime." />
+    </label>
+    <input id="meta-exchanges" type="text" class="form-control" formControlName="supportedExchangesCsv" placeholder="NSE, BSE" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="meta-products">
+      Supported Products <span class="text-body-tertiary">(comma-separated)</span>
+      <app-info-icon text="Documents which product types (e.g. OPTIONS, FUTURES) this strategy targets — informational only." />
+    </label>
+    <input id="meta-products" type="text" class="form-control" formControlName="supportedProductsCsv" placeholder="OPTIONS, FUTURES" />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label d-flex align-items-center gap-1" for="meta-timeframes">
+      Supported Timeframes <span class="text-body-tertiary">(comma-separated)</span>
+      <app-info-icon text="Documents which candle timeframes this strategy is designed for — informational only; the actual evaluation timeframe is set by the runtime, not read from here." />
+    </label>
+    <input id="meta-timeframes" type="text" class="form-control" formControlName="supportedTimeframesCsv" placeholder="5m, 15m" />
+  </div>
+  <div class="col-md-6 d-flex align-items-center">
+    <div class="form-check form-switch me-2">
+      <input class="form-check-input" type="checkbox" role="switch" id="meta-paper" formControlName="paperEnabled" />
+      <label class="form-check-label" for="meta-paper">Paper Enabled</label>
+    </div>
+    <app-info-icon text="Whether this strategy is allowed to run in Paper Trading mode." />
+    <div class="form-check form-switch ms-4 me-2">
+      <input class="form-check-input" type="checkbox" role="switch" id="meta-live" formControlName="liveEnabled" />
+      <label class="form-check-label" for="meta-live">Live Enabled</label>
+    </div>
+    <app-info-icon text="Reserved for real-money trading — has no effect yet, since Deploy to Live doesn't exist; see the note below." />
+  </div>
+  <div class="col-12">
+    <p class="form-text mb-0"><i class="bi bi-info-circle me-1"></i>Live Enabled has no effect yet — Deploy to Live is a future step; this platform only ever deploys to Paper today.</p>
+  </div>
+</form>

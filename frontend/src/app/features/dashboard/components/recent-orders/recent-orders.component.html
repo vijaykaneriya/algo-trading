@@ -1,0 +1,40 @@
+<app-card title="Recent Orders" [noPadding]="!loading() && !failed() && orders().length > 0">
+  @if (loading()) {
+    <app-skeleton-loader shape="rect" height="2rem" [count]="4" />
+  } @else if (failed()) {
+    <app-error-state
+      title="Couldn't load recent orders"
+      message="The orders history request failed. Try again."
+      (retry)="retry.emit()"
+    />
+  } @else if (orders().length === 0) {
+    <app-empty-state icon="bi-receipt" title="No orders yet" message="Placed orders will appear here." />
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0" aria-label="Recent orders">
+        <thead>
+          <tr>
+            <th scope="col">Symbol</th>
+            <th scope="col">Side</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Qty</th>
+            <th scope="col" class="text-end">Filled Price</th>
+            <th scope="col" class="text-end">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track trackByOrderId($index, order)) {
+            <tr>
+              <td class="fw-semibold">{{ order.symbol }}</td>
+              <td>{{ order.side | humanizeEnum }}</td>
+              <td><app-badge [variant]="badgeVariantFor(order.status)">{{ order.status | humanizeEnum }}</app-badge></td>
+              <td class="text-end">{{ order.quantity }}</td>
+              <td class="text-end">{{ order.filled_price !== null ? (order.filled_price | currencyCompact) : '—' }}</td>
+              <td class="text-end text-body-secondary" [title]="order.placed_at">{{ order.placed_at | relativeTime }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>

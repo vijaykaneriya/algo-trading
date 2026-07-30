@@ -1,0 +1,116 @@
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span>
+          <i class="bi bi-box-arrow-in-right me-1"></i>Entry Rules
+          <app-info-icon text="Conditions that must be met to open a new position. At least one entry rule is required to validate this strategy." />
+        </span>
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select form-select-sm w-auto" [value]="entryRules().operator" (change)="onOperatorChanged('entry', $any($event.target).value)" aria-label="Entry rules operator">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+          </select>
+          <app-info-icon text="AND requires every enabled rule below to pass; OR requires at least one." />
+          <app-block-palette [catalog]="entryCatalog" (blockTypeSelected)="onAddBlock('entry', $event)" />
+        </div>
+      </div>
+      <div class="card-body">
+        @if (entryRules().blocks.length === 0) {
+          <p class="small text-body-secondary mb-0">No entry rules yet — Add Rule to get started. At least one is required to validate.</p>
+        }
+        <div cdkDropList (cdkDropListDropped)="onDrop('entry', $event)">
+          @for (block of entryRules().blocks; track block.id) {
+            <app-rule-block-card
+              [block]="block"
+              [catalog]="entryCatalog"
+              [selected]="selectedBlock()?.id === block.id"
+              [collapsed]="isCollapsed(block.id)"
+              (selectClicked)="onSelect('entry', block.id)"
+              (cloneClicked)="onClone('entry', block.id)"
+              (deleteClicked)="onDelete('entry', block.id)"
+              (enabledToggled)="onToggleEnabled('entry', block.id)"
+              (collapseToggled)="onCollapseToggle(block.id)"
+            />
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span>
+          <i class="bi bi-check2-square me-1"></i>Confirmation Rules
+          <app-info-icon text="Optional extra checks evaluated alongside the entry rules — a good way to add trend/volume filters without weakening the core entry signal." />
+        </span>
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select form-select-sm w-auto" [value]="confirmationRules().operator" (change)="onOperatorChanged('confirmation', $any($event.target).value)" aria-label="Confirmation rules operator">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+          </select>
+          <app-info-icon text="AND requires every enabled rule below to pass; OR requires at least one." />
+          <app-block-palette [catalog]="confirmationCatalog" (blockTypeSelected)="onAddBlock('confirmation', $event)" />
+        </div>
+      </div>
+      <div class="card-body">
+        @if (confirmationRules().blocks.length === 0) {
+          <p class="small text-body-secondary mb-0">No confirmation rules — optional.</p>
+        }
+        <div cdkDropList (cdkDropListDropped)="onDrop('confirmation', $event)">
+          @for (block of confirmationRules().blocks; track block.id) {
+            <app-rule-block-card
+              [block]="block"
+              [catalog]="confirmationCatalog"
+              [selected]="selectedBlock()?.id === block.id"
+              [collapsed]="isCollapsed(block.id)"
+              (selectClicked)="onSelect('confirmation', block.id)"
+              (cloneClicked)="onClone('confirmation', block.id)"
+              (deleteClicked)="onDelete('confirmation', block.id)"
+              (enabledToggled)="onToggleEnabled('confirmation', block.id)"
+              (collapseToggled)="onCollapseToggle(block.id)"
+            />
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span>
+          <i class="bi bi-box-arrow-right me-1"></i>Exit Rules
+          <app-info-icon text="Conditions that close an open position — target, stop, trailing, or time-based. At least one exit rule is required to validate this strategy." />
+        </span>
+        <app-block-palette [catalog]="exitCatalog" (blockTypeSelected)="onAddBlock('exit', $event)" />
+      </div>
+      <div class="card-body">
+        @if (exitRules().blocks.length === 0) {
+          <p class="small text-body-secondary mb-0">No exit rules yet — Add Rule to get started. At least one is required to validate.</p>
+        }
+        <div cdkDropList (cdkDropListDropped)="onDrop('exit', $event)">
+          @for (block of exitRules().blocks; track block.id) {
+            <app-rule-block-card
+              [block]="block"
+              [catalog]="exitCatalog"
+              [selected]="selectedBlock()?.id === block.id"
+              [collapsed]="isCollapsed(block.id)"
+              (selectClicked)="onSelect('exit', block.id)"
+              (cloneClicked)="onClone('exit', block.id)"
+              (deleteClicked)="onDelete('exit', block.id)"
+              (enabledToggled)="onToggleEnabled('exit', block.id)"
+              (collapseToggled)="onCollapseToggle(block.id)"
+            />
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card position-sticky" style="top: 1rem">
+      <div class="card-header">Properties</div>
+      <div class="card-body">
+        <app-property-panel [block]="selectedBlock()" (paramsChanged)="onSelectedParamsChanged($event)" />
+      </div>
+    </div>
+  </div>
+</div>

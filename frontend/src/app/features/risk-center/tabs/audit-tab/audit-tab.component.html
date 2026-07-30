@@ -1,0 +1,34 @@
+<div class="alert alert-success small mb-3">
+  <i class="bi bi-database-check me-1"></i>
+  This is the one view in this feature backed by durable storage — it survives a backend restart, unlike every other
+  number on this page.
+</div>
+
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="3" />
+} @else if (entries().length === 0) {
+  <app-empty-state icon="bi-journal" title="No audit entries yet" message="No risk rule has been rejected since this table started recording." />
+} @else {
+  <div class="table-responsive">
+    <table class="table table-sm" aria-label="Risk audit trail">
+      <thead>
+        <tr>
+          <th scope="col">Timestamp</th>
+          <th scope="col">Action</th>
+          <th scope="col">Actor</th>
+          <th scope="col">Entity ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.id) {
+          <tr>
+            <td>{{ entry.timestamp | relativeTime }}</td>
+            <td>{{ entry.action }}</td>
+            <td>{{ entry.actor }}</td>
+            <td>{{ entry.entity_id ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

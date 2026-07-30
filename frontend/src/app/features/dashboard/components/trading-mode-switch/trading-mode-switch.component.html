@@ -1,0 +1,39 @@
+<div class="trading-mode-switch d-flex align-items-center gap-2 mb-3" role="group" aria-label="Trading mode">
+  <span class="small text-body-secondary">Trading Mode</span>
+  <div class="btn-group btn-group-sm" role="group" [attr.title]="disabled() ? 'Stop the orchestrator to switch trading mode' : null">
+    <button
+      type="button"
+      class="btn"
+      [class.btn-secondary]="currentMode() === 'PAPER'"
+      [class.btn-outline-secondary]="currentMode() !== 'PAPER'"
+      [disabled]="disabled() || loading() || currentMode() === null"
+      (click)="onSelectPaper()"
+    >
+      Paper
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [class.btn-danger]="currentMode() === 'LIVE'"
+      [class.btn-outline-danger]="currentMode() !== 'LIVE'"
+      [disabled]="disabled() || loading() || currentMode() === null"
+      (click)="onSelectLive()"
+    >
+      Live
+    </button>
+  </div>
+  @if (loading()) {
+    <span class="spinner-border spinner-border-sm text-secondary" role="status" aria-hidden="true"></span>
+  }
+</div>
+
+<app-confirm-dialog
+  [visible]="showLiveConfirm()"
+  title="Switch to LIVE trading?"
+  message="This enables real-money order placement through Dhan. Make sure your Dhan credentials and DHAN_BROKER_DRY_RUN are configured correctly before continuing."
+  confirmText="Switch to LIVE"
+  cancelText="Cancel"
+  [danger]="true"
+  (confirmed)="onLiveConfirmed()"
+  (cancelled)="onLiveCancelled()"
+/>

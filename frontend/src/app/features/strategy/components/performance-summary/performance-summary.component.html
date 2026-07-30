@@ -1,0 +1,50 @@
+<app-card title="Performance Summary">
+  @if (loading()) {
+    <app-skeleton-loader shape="rect" height="140px" />
+  } @else if (!statistics()) {
+    <p class="text-body-secondary mb-0">Select a strategy to view its performance.</p>
+  } @else {
+    <div class="row row-cols-2 row-cols-md-3 g-3 text-center">
+      <div class="col">
+        <div class="fs-5 fw-semibold">{{ statistics()!.signalsGenerated }}</div>
+        <div class="text-body-secondary small">Signals Generated</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold">{{ formatCount(statistics()!.approved) }}</div>
+        <div class="text-body-secondary small">Approved</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold">{{ formatCount(statistics()!.rejected) }}</div>
+        <div class="text-body-secondary small">Rejected</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold">{{ statistics()!.executed }}</div>
+        <div class="text-body-secondary small">Executed</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold">{{ statistics()!.successRate | percentageFormat }}</div>
+        <div class="text-body-secondary small">Success Rate</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold">{{ statistics()!.winRatio | percentageFormat }}</div>
+        <div class="text-body-secondary small">Win Ratio</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold">{{ formatSeconds(statistics()!.avgHoldingTimeSeconds) }}</div>
+        <div class="text-body-secondary small">Avg. Holding Time</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold text-success">{{ statistics()!.avgProfit | currencyCompact }}</div>
+        <div class="text-body-secondary small">Avg. Profit</div>
+      </div>
+      <div class="col">
+        <div class="fs-5 fw-semibold text-danger">{{ statistics()!.avgLoss | currencyCompact }}</div>
+        <div class="text-body-secondary small">Avg. Loss</div>
+      </div>
+      <div class="col">
+        <div class="fs-6 fw-semibold">{{ statistics()!.lastExecution | relativeTime }}</div>
+        <div class="text-body-secondary small">Last Execution</div>
+      </div>
+    </div>
+  }
+</app-card>

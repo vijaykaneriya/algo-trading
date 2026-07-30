@@ -1,0 +1,16 @@
+<div class="dropdown position-relative d-inline-block">
+  <button class="btn btn-sm btn-outline-primary" type="button" (click)="toggle()">
+    <i class="bi bi-plus-lg me-1"></i>Add Rule
+  </button>
+  @if (open()) {
+    <ul class="dropdown-menu show" style="position: absolute">
+      @for (entry of catalog(); track entry.type) {
+        <li>
+          <button class="dropdown-item" type="button" [title]="entry.description" (click)="select(entry.type)">
+            {{ entry.label }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

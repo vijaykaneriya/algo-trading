@@ -1,0 +1,15 @@
+<div class="card">
+  @if (title()) {
+    <div class="card-header">
+      <h6 class="card-title mb-0">{{ title() }}</h6>
+    </div>
+  }
+
+  <ng-content select="[card-header]" />
+
+  <div class="card-body" [class.p-0]="noPadding()">
+    <ng-content />
+  </div>
+
+  <ng-content select="[card-footer]" />
+</div>

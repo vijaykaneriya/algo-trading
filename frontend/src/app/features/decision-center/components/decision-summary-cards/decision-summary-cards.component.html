@@ -1,0 +1,99 @@
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-calendar-day"
+      label="Today's Decisions"
+      state="real-approx"
+      [value]="summary().todaysDecisions"
+      approxNote="Since last restart, last {{ summary().sampleSize }} shown"
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-infinity"
+      label="Total Decisions (lifetime)"
+      state="unavailable"
+      unavailableReason="No decision persistence exists — history resets on backend restart and is capped at ~100."
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-check-circle"
+      label="Approved"
+      state="real-approx"
+      [value]="summary().approvedCount"
+      approxNote="Sample of {{ summary().sampleSize }}"
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-x-circle"
+      label="Rejected"
+      state="real-approx"
+      [value]="summary().rejectedCount"
+      approxNote="Sample of {{ summary().sampleSize }}"
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-hourglass-split"
+      label="Wait / Hold"
+      state="real-approx"
+      [value]="summary().waitHoldCount"
+      approxNote="Sample of {{ summary().sampleSize }}"
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-graph-up-arrow"
+      label="Approval Rate"
+      state="real-approx"
+      format="percentage"
+      [value]="summary().approvalRatePercent"
+      approxNote="Sample-based, not authoritative"
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-speedometer2"
+      label="Avg. Confidence Score"
+      state="real-approx"
+      format="percentage"
+      [value]="summary().avgConfidenceScore ?? 0"
+      approxNote="Sample of {{ summary().sampleSize }}"
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-stack"
+      label="Pending / Queue Depth"
+      state="unavailable"
+      unavailableReason="DecisionStatus has no PENDING state and no queue concept exists in the backend."
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-stopwatch"
+      label="Avg. Decision Latency"
+      state="unavailable"
+      unavailableReason="No paired 'signal received at' timestamp is ever returned — there's nothing to subtract."
+    />
+  </div>
+
+  <div class="col">
+    <app-decision-summary-card
+      icon="bi-heart-pulse"
+      label="Decision Engine Health"
+      state="unavailable"
+      unavailableReason="No /decision/health endpoint exists in the backend."
+    />
+  </div>
+</div>

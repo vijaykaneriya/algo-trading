@@ -1,0 +1,46 @@
+<app-card title="Recent Trades" [noPadding]="!loading() && !failed() && trades().length > 0">
+  @if (loading()) {
+    <app-skeleton-loader shape="rect" height="2rem" [count]="4" />
+  } @else if (failed()) {
+    <app-error-state
+      title="Couldn't load recent trades"
+      message="The trades history request failed. Try again."
+      (retry)="retry.emit()"
+    />
+  } @else if (trades().length === 0) {
+    <app-empty-state icon="bi-clock-history" title="No trades yet" message="Completed trades will appear here." />
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0" aria-label="Recent trades">
+        <thead>
+          <tr>
+            <th scope="col">Symbol</th>
+            <th scope="col">Strategy</th>
+            <th scope="col" class="text-end">Qty</th>
+            <th scope="col" class="text-end">Entry</th>
+            <th scope="col" class="text-end">Exit</th>
+            <th scope="col" class="text-end">Net P&amp;L</th>
+            <th scope="col">Reason</th>
+            <th scope="col" class="text-end">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (trade of trades(); track trackByTradeId($index, trade)) {
+            <tr>
+              <td class="fw-semibold">{{ trade.symbol }}</td>
+              <td>{{ trade.strategy_name }}</td>
+              <td class="text-end">{{ trade.quantity }}</td>
+              <td class="text-end">{{ trade.entry_price | currencyCompact }}</td>
+              <td class="text-end">{{ trade.exit_price | currencyCompact }}</td>
+              <td class="text-end" [class.text-success]="trade.net_pnl >= 0" [class.text-danger]="trade.net_pnl < 0">
+                {{ trade.net_pnl | currencyCompact }}
+              </td>
+              <td>{{ trade.exit_reason | humanizeEnum }}</td>
+              <td class="text-end text-body-secondary" [title]="trade.exit_time">{{ trade.exit_time | relativeTime }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>

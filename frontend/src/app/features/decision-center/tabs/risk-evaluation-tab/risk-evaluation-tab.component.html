@@ -1,0 +1,63 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="4" />
+} @else if (correlation().matchType === 'not-attempted') {
+  <div class="alert alert-secondary small mb-0">
+    <i class="bi bi-info-circle me-1"></i>
+    Risk correlation is only attempted for APPROVED decisions — this decision has no reason to have triggered a risk check.
+  </div>
+} @else if (correlation().matchType === 'not-found') {
+  <div class="alert alert-secondary small mb-3">
+    <i class="bi bi-info-circle me-1"></i>
+    No risk evaluation found within ±{{ correlation().windowSeconds }}s of this decision.
+  </div>
+  <app-button variant="outline-secondary" size="sm" (clicked)="recheckClicked.emit()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Re-check correlation
+  </app-button>
+} @else if (correlation().result; as risk) {
+  <div class="alert alert-warning small mb-3">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    Best-effort match by time only (±{{ correlation().windowSeconds }}s) — <strong>RiskDecisionResponse carries no symbol or
+    strategy field</strong>, so this is not verified to be the risk check for this specific decision.
+  </div>
+
+  <dl class="row mb-3">
+    <dt class="col-sm-4">Allowed</dt>
+    <dd class="col-sm-8">{{ risk.allowed ? 'Yes' : 'No' }}</dd>
+
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8">{{ risk.status }}</dd>
+
+    <dt class="col-sm-4">Rule</dt>
+    <dd class="col-sm-8">{{ risk.rule ?? '—' }}</dd>
+
+    <dt class="col-sm-4">Reason</dt>
+    <dd class="col-sm-8">{{ risk.reason ?? '—' }}</dd>
+
+    <dt class="col-sm-4">Risk Score</dt>
+    <dd class="col-sm-8">{{ risk.riskScore | percentageFormat: 0 }}</dd>
+
+    <dt class="col-sm-4">Evaluated</dt>
+    <dd class="col-sm-8">{{ risk.timestamp | relativeTime }}</dd>
+
+    <dt class="col-sm-4">Remaining Daily Loss</dt>
+    <dd class="col-sm-8">{{ risk.remainingDailyLoss ?? '—' }}</dd>
+
+    <dt class="col-sm-4">Remaining Daily Trades</dt>
+    <dd class="col-sm-8">{{ risk.remainingDailyTrades ?? '—' }}</dd>
+
+    <dt class="col-sm-4">Portfolio Exposure</dt>
+    <dd class="col-sm-8">
+      {{ risk.portfolioExposurePercent !== null ? (risk.portfolioExposurePercent | percentageFormat: 1) : '—' }}
+    </dd>
+  </dl>
+
+  <h6>Rule Results</h6>
+  <ul class="mb-0">
+    @for (rule of risk.ruleResults; track rule.rule) {
+      <li>
+        <i class="bi" [class.bi-check-circle-fill]="rule.allowed" [class.text-success]="rule.allowed" [class.bi-x-circle-fill]="!rule.allowed" [class.text-danger]="!rule.allowed"></i>
+        {{ rule.rule }}@if (rule.reason) { — {{ rule.reason }} }
+      </li>
+    }
+  </ul>
+}

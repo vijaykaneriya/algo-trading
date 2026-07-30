@@ -1,0 +1,92 @@
+<div class="login-page d-flex align-items-center justify-content-center px-3">
+  <div class="login-card card shadow-sm">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="login-page__logo mb-3" aria-hidden="true">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <h1 class="h4 mb-1">{{ config.appName }}</h1>
+        <div class="d-flex justify-content-center align-items-center gap-2">
+          <app-environment-badge />
+          <app-version-badge />
+        </div>
+      </div>
+
+      @if (submitError()) {
+        <div class="alert alert-danger py-2" role="alert">{{ submitError() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label for="usernameOrEmail" class="form-label">Username or email</label>
+          <input
+            id="usernameOrEmail"
+            type="text"
+            class="form-control"
+            formControlName="usernameOrEmail"
+            autocomplete="username"
+            [class.is-invalid]="form.controls.usernameOrEmail.invalid && form.controls.usernameOrEmail.touched"
+            [attr.aria-invalid]="form.controls.usernameOrEmail.invalid && form.controls.usernameOrEmail.touched"
+            aria-describedby="usernameOrEmail-error"
+          />
+          @if (form.controls.usernameOrEmail.invalid && form.controls.usernameOrEmail.touched) {
+            <div id="usernameOrEmail-error" class="invalid-feedback d-block">
+              @if (form.controls.usernameOrEmail.hasError('required')) {
+                Username or email is required.
+              } @else if (form.controls.usernameOrEmail.hasError('minlength')) {
+                Must be at least {{ form.controls.usernameOrEmail.errors?.['minlength'].requiredLength }} characters.
+              } @else if (form.controls.usernameOrEmail.hasError('maxlength')) {
+                Must be no more than {{ form.controls.usernameOrEmail.errors?.['maxlength'].requiredLength }} characters.
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="password"
+              autocomplete="current-password"
+              [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched"
+              [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+              aria-describedby="password-error"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="showPassword()"
+              (click)="togglePasswordVisibility()"
+            >
+              <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (form.controls.password.invalid && form.controls.password.touched) {
+            <div id="password-error" class="invalid-feedback d-block">
+              @if (form.controls.password.hasError('required')) {
+                Password is required.
+              } @else if (form.controls.password.hasError('minlength')) {
+                Must be at least {{ form.controls.password.errors?.['minlength'].requiredLength }} characters.
+              } @else if (form.controls.password.hasError('maxlength')) {
+                Must be no more than {{ form.controls.password.errors?.['maxlength'].requiredLength }} characters.
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-4 form-check">
+          <input id="rememberMe" type="checkbox" class="form-check-input" formControlName="rememberMe" />
+          <label for="rememberMe" class="form-check-label">Remember me</label>
+        </div>
+
+        <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="submitting()" [disabled]="form.invalid">
+          Sign in
+        </app-button>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,90 @@
+<app-card title="Quick Actions">
+  <div class="row g-2">
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-arrow-clockwise"
+        label="Refresh Dashboard"
+        variant="outline-primary"
+        [loading]="refreshLoading()"
+        (clicked)="refreshClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-power"
+        label="Start Orchestrator"
+        variant="success"
+        [disabled]="!canStart()"
+        [loading]="startStopLoading() && canStart()"
+        infoText="Connects the active broker, runs recovery to restore any in-flight trades, connects the market data feed, and starts all monitors — moving the orchestrator to RUNNING and enabling trading."
+        (clicked)="startClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-stop-circle"
+        label="Stop Orchestrator"
+        variant="danger"
+        [disabled]="!canStop()"
+        [loading]="startStopLoading() && canStop()"
+        infoText="Disables new trading immediately, stops all monitors, then stops the broker — which force-closes every open position at its last known price before halting. Moves the orchestrator to STOPPED."
+        (clicked)="stopClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-pause-circle"
+        label="Pause Trading"
+        variant="warning"
+        [disabled]="!canPause()"
+        [loading]="pauseResumeLoading() && canPause()"
+        (clicked)="pauseClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-play-circle"
+        label="Resume Trading"
+        variant="success"
+        [disabled]="!canResume()"
+        [loading]="pauseResumeLoading() && canResume()"
+        (clicked)="resumeClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-broadcast"
+        label="Connect Market Feed"
+        variant="outline-primary"
+        [disabled]="!canConnectMarket()"
+        [loading]="marketActionLoading() && canConnectMarket()"
+        (clicked)="connectMarketClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-broadcast-pin"
+        label="Disconnect Market Feed"
+        variant="outline-secondary"
+        [disabled]="!canDisconnectMarket()"
+        [loading]="marketActionLoading() && canDisconnectMarket()"
+        (clicked)="disconnectMarketClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card
+        icon="bi-arrow-repeat"
+        label="Refresh Context"
+        variant="outline-primary"
+        [loading]="contextRefreshLoading()"
+        (clicked)="refreshContextClicked.emit()"
+      />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card icon="bi-exclamation-octagon" label="Emergency Stop" variant="danger" [disabled]="true" />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <app-quick-action-card icon="bi-file-text" label="View Logs" variant="outline-secondary" [disabled]="true" />
+    </div>
+  </div>
+</app-card>

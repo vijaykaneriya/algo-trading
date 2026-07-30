@@ -1,0 +1,17 @@
+<app-card>
+  <div class="d-flex align-items-center gap-3">
+    <i class="bi {{ icon() }} fs-3 text-body-secondary" aria-hidden="true"></i>
+    <div class="flex-grow-1 min-w-0">
+      <div class="small text-body-secondary text-truncate d-flex align-items-center gap-1">
+        <span class="text-truncate">{{ title() }}</span>
+        @if (infoText(); as info) {
+          <app-info-icon [text]="info" />
+        }
+      </div>
+      <app-status-indicator [tone]="tone()" [label]="statusLabel()" [pulse]="pulse()" />
+      @if (detail()) {
+        <div class="small text-body-secondary mt-1 text-truncate">{{ detail() }}</div>
+      }
+    </div>
+  </div>
+</app-card>

@@ -1,0 +1,18 @@
+// Structural sizing/flex for .app-shell/.app-shell__body/.app-shell__content
+// is already defined globally in styles/layout/_shell.scss — not repeated
+// here. This file only holds what's specific to ShellComponent's own
+// template and isn't part of that shared architecture yet.
+
+.app-shell__container {
+  flex: 1 1 auto;
+  padding: 1rem;
+}
+
+.app-breadcrumb {
+  min-height: 2rem;
+  padding: 0 1rem;
+
+  &:empty {
+    display: none;
+  }
+}

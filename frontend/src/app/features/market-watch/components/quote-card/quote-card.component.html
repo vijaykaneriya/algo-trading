@@ -1,0 +1,41 @@
+<div class="quote-card">
+  <div class="d-flex align-items-baseline gap-2 mb-2">
+    <span class="fs-4 fw-semibold">{{ instrument().lastPrice | currencyCompact }}</span>
+    <app-price-change-badge [change]="instrument().change" [changePercent]="instrument().changePercent" />
+  </div>
+
+  <div class="row row-cols-2 row-cols-md-4 g-2 small">
+    <div>
+      <div class="text-body-secondary">Open</div>
+      <div>{{ instrument().open | currencyCompact }}</div>
+    </div>
+    <div>
+      <div class="text-body-secondary">High</div>
+      <div>{{ instrument().high | currencyCompact }}</div>
+    </div>
+    <div>
+      <div class="text-body-secondary">Low</div>
+      <div>{{ instrument().low | currencyCompact }}</div>
+    </div>
+    <div>
+      <div class="text-body-secondary">Close</div>
+      <div>{{ instrument().close | currencyCompact }}</div>
+    </div>
+    <div>
+      <div class="text-body-secondary">Prev. Close</div>
+      <div>{{ instrument().previousClose | currencyCompact }}</div>
+    </div>
+    <div>
+      <div class="text-body-secondary">Volume</div>
+      <div>{{ instrument().volume ?? '—' }}</div>
+    </div>
+    <div>
+      <div class="text-body-secondary">Open Interest</div>
+      <div>{{ instrument().openInterest ?? '—' }}</div>
+    </div>
+    <div>
+      <div class="text-body-secondary">Liquidity</div>
+      <div>{{ instrument().liquidityScore ?? '—' }}</div>
+    </div>
+  </div>
+</div>

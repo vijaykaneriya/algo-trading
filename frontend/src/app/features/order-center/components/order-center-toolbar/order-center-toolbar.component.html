@@ -1,0 +1,39 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <input
+    type="search"
+    class="form-control form-control-sm"
+    style="min-width: 180px;"
+    placeholder="Symbol (server filter)…"
+    aria-label="Filter by symbol"
+    [value]="symbolText()"
+    (input)="onSymbolInput($event)"
+  />
+
+  <input
+    type="search"
+    class="form-control form-control-sm"
+    style="min-width: 180px;"
+    placeholder="Search order/broker ID, symbol…"
+    aria-label="Search orders"
+    [value]="searchText()"
+    (input)="onSearchInput($event)"
+  />
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by status" (change)="onStatusChange($event)">
+    <option value="" [selected]="filters().status === null">All Statuses</option>
+    @for (status of statuses; track status) {
+      <option [value]="status" [selected]="filters().status === status">{{ status }}</option>
+    }
+  </select>
+
+  @if (hasActiveFilters()) {
+    <app-button variant="outline-secondary" size="sm" (clicked)="resetFilters()">Reset Filters</app-button>
+  }
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <app-badge variant="info" pill>{{ resultCount() }} shown</app-badge>
+    <app-button variant="outline-secondary" size="sm" (clicked)="exportClicked.emit()">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </app-button>
+  </div>
+</div>

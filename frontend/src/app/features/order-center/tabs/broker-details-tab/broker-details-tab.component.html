@@ -1,0 +1,24 @@
+<dl class="row mb-3">
+  <dt class="col-sm-4">Broker Order ID</dt>
+  <dd class="col-sm-8">{{ order().brokerOrderId }}</dd>
+
+  <dt class="col-sm-4">Broker Mode</dt>
+  <dd class="col-sm-8">{{ brokerMode()?.mode ?? '—' }}</dd>
+
+  <dt class="col-sm-4">Connectivity</dt>
+  <dd class="col-sm-8">{{ brokerMode() ? (brokerMode()!.is_active ? 'Active' : 'Inactive') : '—' }}</dd>
+</dl>
+
+<dl class="row mb-0 opacity-50">
+  <dt class="col-sm-4">Exchange Order ID</dt>
+  <dd class="col-sm-8"><i class="bi bi-slash-circle me-1"></i>Not available — no such field exists anywhere in the domain model.</dd>
+
+  <dt class="col-sm-4">API Response</dt>
+  <dd class="col-sm-8"><i class="bi bi-slash-circle me-1"></i>Not available — no raw broker response is ever stored.</dd>
+
+  <dt class="col-sm-4">Acknowledgement Time</dt>
+  <dd class="col-sm-8"><i class="bi bi-slash-circle me-1"></i>Not available — see Execution tab's best-effort `acceptedAt` instead.</dd>
+
+  <dt class="col-sm-4">Broker Metadata</dt>
+  <dd class="col-sm-8"><i class="bi bi-slash-circle me-1"></i>Not available — no such field exists.</dd>
+</dl>

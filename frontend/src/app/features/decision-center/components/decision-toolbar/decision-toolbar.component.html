@@ -1,0 +1,52 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <input
+    type="search"
+    class="form-control form-control-sm"
+    style="min-width: 200px;"
+    placeholder="Search instrument, underlying, strategy…"
+    aria-label="Search decisions"
+    [value]="queryText()"
+    (input)="onSearchInput($event)"
+  />
+
+  <div class="btn-group btn-group-sm" role="group" aria-label="Filter by status">
+    @for (status of statuses; track status) {
+      <button
+        type="button"
+        class="btn"
+        [class.btn-outline-secondary]="!filters().statuses.includes(status)"
+        [class.btn-secondary]="filters().statuses.includes(status)"
+        (click)="toggleStatus(status)"
+      >
+        {{ status }}
+      </button>
+    }
+  </div>
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by strategy" (change)="onStrategyChange($event)">
+    <option value="" [selected]="filters().strategyName === null">All Strategies</option>
+    @for (name of strategyNames(); track name) {
+      <option [value]="name" [selected]="filters().strategyName === name">{{ name }}</option>
+    }
+  </select>
+
+  <select class="form-select form-select-sm w-auto" aria-label="Filter by underlying" (change)="onUnderlyingChange($event)">
+    <option value="" [selected]="filters().underlying === null">All Underlyings</option>
+    @for (underlying of underlyings(); track underlying) {
+      <option [value]="underlying" [selected]="filters().underlying === underlying">{{ underlying }}</option>
+    }
+  </select>
+
+  @if (hasActiveFilters()) {
+    <app-button variant="outline-secondary" size="sm" (clicked)="resetFilters()">Reset Filters</app-button>
+  }
+
+  <app-decision-column-visibility [visibleColumns]="visibleColumns()" (visibilityChanged)="visibleColumnsChanged.emit($event)" />
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <app-badge variant="info" pill>{{ resultCount() }} shown</app-badge>
+    <app-button variant="outline-secondary" size="sm" (clicked)="exportClicked.emit()">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </app-button>
+  </div>
+</div>

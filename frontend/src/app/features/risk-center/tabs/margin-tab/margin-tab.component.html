@@ -1,0 +1,43 @@
+@if (wallet(); as w) {
+  <dl class="row mb-3">
+    <dt class="col-sm-4">Available Margin</dt>
+    <dd class="col-sm-8">{{ w.available_margin }}</dd>
+
+    <dt class="col-sm-4">Used (Blocked) Margin</dt>
+    <dd class="col-sm-8">{{ w.blocked_margin }}</dd>
+
+    <dt class="col-sm-4">Net Worth</dt>
+    <dd class="col-sm-8">{{ w.net_worth }}</dd>
+
+    <dt class="col-sm-4">Current Balance</dt>
+    <dd class="col-sm-8">{{ w.current_balance }}</dd>
+
+    <dt class="col-sm-4">Realised / Unrealised P&amp;L</dt>
+    <dd class="col-sm-8">{{ w.realised_profit }} / {{ w.unrealised_profit }}</dd>
+
+    <dt class="col-sm-4">Total Charges</dt>
+    <dd class="col-sm-8">{{ w.total_charges }}</dd>
+  </dl>
+
+  @if (marginUtilization(); as m) {
+    <div class="mb-3">
+      <div class="d-flex justify-content-between small mb-1">
+        <span>Margin Utilization <span class="badge text-bg-light border ms-1" title="blocked_margin ÷ net_worth — client math, not a backend field">derived</span></span>
+        <span>{{ m.usedMarginPercent !== null ? (m.usedMarginPercent | percentageFormat: 1) : '—' }}</span>
+      </div>
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="m.usedMarginPercent ?? 0" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" [style.width.%]="m.usedMarginPercent ?? 0"></div>
+      </div>
+    </div>
+  }
+} @else {
+  <p class="text-body-secondary small">No wallet data loaded yet.</p>
+}
+
+<dl class="row mb-0 opacity-50">
+  <dt class="col-sm-4">Margin Call Status</dt>
+  <dd class="col-sm-8">
+    <i class="bi bi-slash-circle me-1"></i>Not available — no such concept exists in the backend, only rule-based
+    rejections at trade-validation time (<code>MarginBufferRule</code>, <code>MarginUsagePercentRule</code>).
+  </dd>
+</dl>

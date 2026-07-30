@@ -1,0 +1,31 @@
+<nav
+  #nav
+  class="app-shell__sidebar border-end d-flex flex-column"
+  [class.is-collapsed]="!sidebar.isMobile() && sidebar.collapsed()"
+  [class.is-mobile-hidden]="sidebar.isMobile() && !sidebar.mobileOpen()"
+  [class.app-sidebar--mobile-overlay]="sidebar.isMobile()"
+  style="background-color: var(--app-surface-bg);"
+  aria-label="Primary"
+  tabindex="-1"
+>
+  <div class="app-sidebar__nav flex-grow-1 overflow-auto py-2">
+    <app-navigation-menu
+      [items]="navigation.menu()"
+      [collapsed]="!sidebar.isMobile() && sidebar.collapsed()"
+    />
+  </div>
+
+  @if (!sidebar.isMobile()) {
+    <div class="app-sidebar__footer border-top p-2 d-flex justify-content-center">
+      <button
+        type="button"
+        class="btn btn-sm btn-icon"
+        [attr.aria-label]="sidebar.pinned() ? 'Unpin sidebar' : 'Pin sidebar'"
+        [attr.aria-pressed]="sidebar.pinned()"
+        (click)="sidebar.togglePinned()"
+      >
+        <i class="bi" [class.bi-pin-angle-fill]="sidebar.pinned()" [class.bi-pin-angle]="!sidebar.pinned()"></i>
+      </button>
+    </div>
+  }
+</nav>

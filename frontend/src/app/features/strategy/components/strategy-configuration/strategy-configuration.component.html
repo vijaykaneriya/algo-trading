@@ -1,0 +1,89 @@
+<app-card title="Configuration">
+  @if (!config()) {
+    <p class="text-body-secondary mb-0">Select a strategy to view its configuration.</p>
+  } @else {
+    <form class="row g-3" (submit)="$event.preventDefault(); save()">
+      <div class="col-md-4">
+        <label class="form-label" for="strategy-priority">Priority</label>
+        <input
+          id="strategy-priority"
+          type="number"
+          class="form-control"
+          min="0"
+          [value]="priority()"
+          (input)="onPriorityInput($event)"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="strategy-max-positions">Maximum Positions</label>
+        <input
+          id="strategy-max-positions"
+          type="number"
+          class="form-control"
+          min="1"
+          [value]="maxPositions()"
+          (input)="onMaxPositionsInput($event)"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="strategy-max-trades">Maximum Trades / Day</label>
+        <input
+          id="strategy-max-trades"
+          type="number"
+          class="form-control"
+          min="1"
+          [value]="maxTradesPerDay()"
+          (input)="onMaxTradesPerDayInput($event)"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="strategy-session">Trading Session</label>
+        <select id="strategy-session" class="form-select" [value]="tradingSession()" (change)="onTradingSessionChange($event)">
+          @for (session of tradingSessions; track session) {
+            <option [value]="session">{{ session }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="strategy-risk-profile">Risk Profile</label>
+        <input
+          id="strategy-risk-profile"
+          type="text"
+          class="form-control"
+          [value]="riskProfile()"
+          (input)="onRiskProfileInput($event)"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="strategy-cooldown">Cooldown (seconds)</label>
+        <input
+          id="strategy-cooldown"
+          type="number"
+          class="form-control"
+          min="0"
+          [value]="cooldownSeconds()"
+          (input)="onCooldownSecondsInput($event)"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="strategy-execution-mode">Execution Mode</label>
+        <select id="strategy-execution-mode" class="form-select" [value]="executionMode()" (change)="onExecutionModeChange($event)">
+          @for (mode of executionModes; track mode) {
+            <option [value]="mode">{{ mode }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-12 d-flex justify-content-end gap-2">
+        <app-button variant="outline-secondary" size="sm" [disabled]="!isDirty()" (clicked)="resetForm()">Discard</app-button>
+        <app-button type="submit" variant="primary" size="sm" [disabled]="!isDirty() || !isValid()" [loading]="saving()">Save</app-button>
+      </div>
+    </form>
+  }
+</app-card>

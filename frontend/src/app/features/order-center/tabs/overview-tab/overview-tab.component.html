@@ -1,0 +1,30 @@
+<dl class="row mb-3">
+  <dt class="col-sm-4">Order ID</dt>
+  <dd class="col-sm-8">{{ order().id }}</dd>
+
+  <dt class="col-sm-4">Broker Order ID</dt>
+  <dd class="col-sm-8">{{ order().brokerOrderId }}</dd>
+
+  <dt class="col-sm-4">Symbol</dt>
+  <dd class="col-sm-8">{{ order().symbol }}</dd>
+
+  <dt class="col-sm-4">Side</dt>
+  <dd class="col-sm-8">{{ order().side }}</dd>
+
+  <dt class="col-sm-4">Status</dt>
+  <dd class="col-sm-8"><app-order-status-badge [status]="order().status" /></dd>
+
+  <dt class="col-sm-4">Quantity</dt>
+  <dd class="col-sm-8">{{ order().quantity }}</dd>
+
+  <dt class="col-sm-4">Filled Price</dt>
+  <dd class="col-sm-8">{{ order().filledPrice ?? '—' }}</dd>
+
+  <dt class="col-sm-4">Placed</dt>
+  <dd class="col-sm-8">{{ order().placedAt | relativeTime }} ({{ order().placedAt.toLocaleString() }})</dd>
+</dl>
+
+<div class="alert alert-secondary small mb-0">
+  <i class="bi bi-info-circle me-1"></i>
+  Modify is not supported — no backend route or engine method exists for it.
+</div>

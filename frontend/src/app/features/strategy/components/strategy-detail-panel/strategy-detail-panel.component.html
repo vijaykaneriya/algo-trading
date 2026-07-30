@@ -1,0 +1,61 @@
+@if (!strategy()) {
+  <app-card>
+    <app-empty-state icon="bi-diagram-3" title="No strategy selected" message="Select a strategy from the list to view its details." />
+  </app-card>
+} @else {
+  <app-card>
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h5 class="mb-0">{{ strategy()!.name }}</h5>
+        <div class="text-body-secondary small">{{ strategy()!.category }} · v{{ strategy()!.version }}</div>
+      </div>
+      <app-strategy-status-badge [status]="strategy()!.status" [health]="strategy()!.health" />
+    </div>
+
+    @if (strategy()!.description) {
+      <p class="mt-2 mb-0">{{ strategy()!.description }}</p>
+    }
+
+    <dl class="row small mt-3 mb-0">
+      <dt class="col-5">Owner</dt>
+      <dd class="col-7">{{ strategy()!.owner ?? 'Not tracked' }}</dd>
+      <dt class="col-5">Execution Mode</dt>
+      <dd class="col-7">{{ strategy()!.config.executionMode }}</dd>
+      <dt class="col-5">Dependencies</dt>
+      <dd class="col-7">Not tracked</dd>
+      <dt class="col-5">Registered In-Process</dt>
+      <dd class="col-7">{{ strategy()!.isRegistered ? 'Yes' : 'No' }}</dd>
+      <dt class="col-5">Strategy ID</dt>
+      <dd class="col-7 text-truncate">{{ strategy()!.id }}</dd>
+      <dt class="col-5">Created</dt>
+      <dd class="col-7">{{ strategy()!.createdAt | relativeTime }}</dd>
+      <dt class="col-5">Updated</dt>
+      <dd class="col-7">{{ strategy()!.updatedAt | relativeTime }}</dd>
+    </dl>
+  </app-card>
+
+  <div class="mt-3">
+    <app-strategy-quick-actions
+      [strategy]="strategy()"
+      [pendingActions]="pendingActions()"
+      [refreshLoading]="refreshLoading()"
+      (enableClicked)="enableClicked.emit()"
+      (disableClicked)="disableClicked.emit()"
+      (pauseClicked)="pauseClicked.emit()"
+      (resumeClicked)="resumeClicked.emit()"
+      (refreshClicked)="refreshClicked.emit()"
+    />
+  </div>
+
+  <div class="mt-3">
+    <app-strategy-configuration [config]="strategy()!.config" [saving]="configSaving()" (saved)="configSaved.emit($event)" />
+  </div>
+
+  <div class="mt-3">
+    <app-performance-summary [statistics]="statistics()" [loading]="statisticsLoading()" />
+  </div>
+
+  <div class="mt-3">
+    <app-recent-signals [signals]="signals()" [loading]="signalsLoading()" />
+  </div>
+}

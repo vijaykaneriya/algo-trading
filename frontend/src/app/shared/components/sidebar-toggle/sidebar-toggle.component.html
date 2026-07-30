@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="btn btn-sm btn-icon"
+  aria-label="Toggle sidebar"
+  [attr.aria-expanded]="sidebar.isMobile() ? sidebar.mobileOpen() : sidebar.expanded()"
+  (click)="sidebar.toggleExpanded()"
+>
+  <i class="bi bi-list fs-5"></i>
+</button>

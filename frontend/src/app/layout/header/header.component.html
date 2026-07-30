@@ -1,0 +1,29 @@
+<header
+  class="app-shell__header d-flex align-items-center justify-content-between px-3 border-bottom"
+  style="background-color: var(--app-surface-bg);"
+>
+  <div class="d-flex align-items-center gap-2">
+    <app-sidebar-toggle />
+    <span class="app-header__brand fw-semibold d-none d-sm-inline">{{ version.name }}</span>
+    <app-environment-badge />
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <span class="app-header__clock text-body-secondary small d-none d-md-inline" aria-label="Current time">
+      {{ currentTime() }}
+    </span>
+
+    <app-connection-status-indicator />
+
+    <!-- Notifications placeholder — no dropdown content yet, future step. -->
+    <button type="button" class="btn btn-sm btn-icon" aria-label="Notifications" disabled>
+      <i class="bi bi-bell fs-6"></i>
+    </button>
+
+    <app-theme-toggle />
+
+    <app-user-menu />
+
+    <app-version-badge class="d-none d-lg-inline" />
+  </div>
+</header>

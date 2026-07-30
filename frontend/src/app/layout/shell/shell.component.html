@@ -1,0 +1,28 @@
+<div class="app-shell">
+  <app-header />
+
+  <div class="app-shell__body">
+    <app-sidebar />
+
+    @if (sidebar.isMobile() && sidebar.mobileOpen()) {
+      <button
+        type="button"
+        class="app-shell__backdrop"
+        aria-label="Close sidebar"
+        (click)="sidebar.closeMobile()"
+      ></button>
+    }
+
+    <main class="app-shell__content">
+      <app-breadcrumb />
+
+      <div class="app-shell__container">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+
+  <app-footer />
+</div>
+
+<app-toast-host />

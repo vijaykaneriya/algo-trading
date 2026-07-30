@@ -1,0 +1,26 @@
+<div class="user-menu position-relative" appClickOutside (clickOutside)="close()">
+  <button
+    type="button"
+    class="btn btn-sm btn-icon"
+    [attr.aria-expanded]="open()"
+    aria-haspopup="true"
+    aria-label="User menu"
+    (click)="toggle()"
+  >
+    <i class="bi bi-person-circle fs-5"></i>
+  </button>
+
+  @if (open()) {
+    <div class="dropdown-menu dropdown-menu-end show user-menu__panel shadow-sm" role="menu">
+      <div class="dropdown-item-text">
+        <div class="fw-semibold text-truncate">{{ displayName() }}</div>
+        <div class="small text-body-secondary text-truncate">{{ username() }}</div>
+      </div>
+      <div class="dropdown-divider"></div>
+      <button type="button" class="dropdown-item" role="menuitem" (click)="logout()">
+        <i class="bi bi-box-arrow-right me-2"></i>
+        Log out
+      </button>
+    </div>
+  }
+</div>

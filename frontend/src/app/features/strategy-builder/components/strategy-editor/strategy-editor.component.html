@@ -1,0 +1,104 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div class="d-flex align-items-center gap-2">
+    <app-button variant="outline-secondary" size="sm" (clicked)="backClicked.emit()">
+      <i class="bi bi-arrow-left me-1"></i>Back to List
+    </app-button>
+    <h5 class="mb-0">{{ strategy().name }}</h5>
+    <app-builder-status-badge [status]="strategy().builderStatus" />
+  </div>
+  <app-button variant="primary" size="sm" [disabled]="!dirty()" [loading]="saving()" (clicked)="onSaveClicked()">
+    <i class="bi bi-save me-1"></i>Save Draft
+  </app-button>
+</div>
+
+@if (editingWillResetStatus()) {
+  <div class="alert alert-info small" role="alert">
+    <i class="bi bi-info-circle me-1"></i>
+    Saving will move this strategy back to Draft — {{ strategy().builderStatus }} means it was already validated/published, and an edit invalidates that.
+  </div>
+}
+
+@if (!strategy().isRegistered && strategy().builderStatus !== 'DRAFT') {
+  <div class="alert alert-warning small" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    Not registered as a backend strategy class — its rules are persisted and versioned here, but won't generate real signals until a matching class is also registered. See this feature's README for what that means.
+  </div>
+}
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" [class.active]="activeTab() === 'overview'" role="tab" (click)="selectTab('overview')">
+      <i class="bi bi-eye me-1"></i>Overview
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" [class.active]="activeTab() === 'rules'" role="tab" (click)="selectTab('rules')">
+      <i class="bi bi-diagram-3 me-1"></i>Rules
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" [class.active]="activeTab() === 'deploy'" role="tab" (click)="selectTab('deploy')">
+      <i class="bi bi-rocket-takeoff me-1"></i>Deploy &amp; Versions
+    </button>
+  </li>
+</ul>
+
+@switch (activeTab()) {
+  @case ('overview') {
+    <div class="card">
+      <div class="card-header">Overview</div>
+      <div class="card-body">
+        <h6 class="text-body-secondary">Metadata</h6>
+        <app-strategy-metadata-form [metadata]="currentDefinition().metadata" (changed)="onMetadataChanged($event)" />
+        <hr />
+        <h6 class="text-body-secondary">Market Selection</h6>
+        <app-market-selection-form [selection]="currentDefinition().marketSelection" [underlyings]="underlyings()" (changed)="onMarketSelectionChanged($event)" />
+      </div>
+    </div>
+  }
+  @case ('rules') {
+    <app-strategy-canvas
+      [entryRules]="currentDefinition().entryRules"
+      [confirmationRules]="currentDefinition().confirmationRules"
+      [exitRules]="currentDefinition().exitRules"
+      (entryRulesChanged)="onEntryRulesChanged($event)"
+      (confirmationRulesChanged)="onConfirmationRulesChanged($event)"
+      (exitRulesChanged)="onExitRulesChanged($event)"
+    />
+  }
+  @case ('deploy') {
+    <div class="d-flex flex-column gap-3">
+      <div class="card">
+        <div class="card-body">
+          <app-validation-panel [result]="validation()" [validating]="validating()" [dirty]="dirty()" (validateClicked)="validateClicked.emit()" />
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <app-deployment-panel
+            [strategy]="strategy()"
+            [busy]="deploymentBusy()"
+            (markReadyClicked)="markReadyClicked.emit()"
+            (publishClicked)="publishClicked.emit($event)"
+            (deployClicked)="deployClicked.emit()"
+            (pauseClicked)="pauseClicked.emit()"
+            (resumeClicked)="resumeClicked.emit()"
+            (archiveClicked)="archiveClicked.emit()"
+          />
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <app-version-history-panel
+            [versions]="versions()"
+            [loading]="versionsLoading()"
+            [busy]="versionsBusy()"
+            (createVersionClicked)="createVersionClicked.emit()"
+            (restoreClicked)="restoreClicked.emit($event)"
+            (rollbackClicked)="rollbackClicked.emit($event)"
+          />
+        </div>
+      </div>
+    </div>
+  }
+}

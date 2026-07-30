@@ -1,0 +1,7 @@
+<app-card title="Trade Distribution">
+  @if (total() === 0) {
+    <app-empty-state icon="bi-pie-chart" title="No trades yet" message="Win/loss distribution appears once trades are recorded." />
+  } @else {
+    <app-echart [option]="chartOption()" height="14rem" ariaLabel="Winning versus losing trade distribution" />
+  }
+</app-card>

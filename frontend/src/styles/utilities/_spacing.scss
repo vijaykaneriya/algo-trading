@@ -1,0 +1,12 @@
+// styles/utilities/_spacing.scss
+//
+// Bootstrap's own $spacer-based utility classes (.p-*, .m-*, .gap-*)
+// cover almost everything — this file only adds the few density tokens
+// a data-dense trading dashboard needs that Bootstrap's default scale
+// doesn't have a name for.
+
+:root {
+  --app-density-compact: 0.25rem;
+  --app-density-cozy: 0.5rem;
+  --app-density-comfortable: 0.75rem;
+}

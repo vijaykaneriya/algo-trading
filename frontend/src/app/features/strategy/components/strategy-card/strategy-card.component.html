@@ -1,0 +1,13 @@
+<button
+  type="button"
+  class="strategy-card list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-2"
+  [class.active]="selected()"
+  (click)="cardClicked.emit()"
+>
+  <span class="text-truncate">
+    <i class="bi bi-star-fill text-warning me-1"></i>{{ strategy().name }}
+  </span>
+  <span class="d-flex gap-1">
+    <app-strategy-status-badge [status]="strategy().status" [health]="strategy().health" [showHealth]="false" />
+  </span>
+</button>

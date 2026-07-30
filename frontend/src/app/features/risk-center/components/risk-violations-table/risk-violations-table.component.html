@@ -1,0 +1,62 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="2.25rem" [count]="8" />
+} @else if (failed()) {
+  <app-error-state title="Couldn't load violations" message="The risk violations request failed. Try again." (retry)="retry.emit()" />
+} @else if (violations().length === 0) {
+  <app-empty-state icon="bi-shield-check" title="No violations" message="No risk rule has been rejected since the backend last started." />
+} @else {
+  @if (showSizeBanner()) {
+    <div class="alert alert-warning small mb-3">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      {{ violations().length }} violations loaded — this exceeds {{ largeResultThreshold }}. `/risk/violations` has no
+      `limit` param and returns the entire, unbounded, never-trimmed list; this table is sorting/paginating all of it
+      client-side.
+    </div>
+  }
+
+  <div class="table-responsive risk-violations-table__scroll">
+    <table class="table table-sm table-hover mb-0" aria-label="Risk violations">
+      <thead>
+        <tr>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('timestamp')" (keydown.enter)="onSort('timestamp')">
+            Timestamp <i class="bi" [class]="sortIcon('timestamp')"></i>
+          </th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('rule')" (keydown.enter)="onSort('rule')">
+            Rule <i class="bi" [class]="sortIcon('rule')"></i>
+          </th>
+          <th scope="col">Reason</th>
+          <th scope="col" role="button" tabindex="0" (click)="onSort('status')" (keydown.enter)="onSort('status')">
+            Status <i class="bi" [class]="sortIcon('status')"></i>
+          </th>
+          <th scope="col" class="text-end" role="button" tabindex="0" (click)="onSort('riskScore')" (keydown.enter)="onSort('riskScore')">
+            Risk Score <i class="bi" [class]="sortIcon('riskScore')"></i>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (violation of pagedViolations(); track trackByIndex($index)) {
+          <tr role="button" tabindex="0" (click)="rowSelected.emit(violation)" (keydown.enter)="rowSelected.emit(violation)">
+            <td>{{ violation.timestamp | relativeTime }}</td>
+            <td>{{ violation.rule ?? '—' }}</td>
+            <td class="text-truncate" style="max-width: 20rem">{{ violation.reason ?? '—' }}</td>
+            <td><app-risk-decision-badge [status]="violation.status" /></td>
+            <td class="text-end">{{ violation.riskScore | percentageFormat: 0 }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-2">
+    <app-decision-pagination
+      [pageIndex]="pageIndex()"
+      [totalPages]="totalPages()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [totalCount]="sortedViolations().length"
+      itemLabel="violations"
+      (pageChanged)="onPageChange($event)"
+      (pageSizeChanged)="onPageSizeChange($event)"
+    />
+  </div>
+}

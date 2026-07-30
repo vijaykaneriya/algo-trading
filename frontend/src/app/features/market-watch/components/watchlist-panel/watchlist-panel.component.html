@@ -1,0 +1,99 @@
+<div class="watchlist-panel d-flex flex-column gap-3">
+  <section>
+    <h6 class="text-body-secondary text-uppercase small mb-2">Watchlists</h6>
+    <ul class="list-group list-group-flush mb-2">
+      <li
+        class="list-group-item px-1"
+        [class.active]="activeWatchlistId() === null"
+        role="button"
+        tabindex="0"
+        (click)="allInstrumentsSelected.emit()"
+        (keydown.enter)="allInstrumentsSelected.emit()"
+      >
+        <i class="bi bi-collection me-1" aria-hidden="true"></i>All Instruments
+      </li>
+      @for (watchlist of watchlists(); track watchlist.id) {
+        <li
+          class="list-group-item d-flex align-items-center justify-content-between px-1"
+          [class.active]="activeWatchlistId() === watchlist.id"
+          role="button"
+          tabindex="0"
+          (click)="watchlistSelected.emit(watchlist.id)"
+          (keydown.enter)="watchlistSelected.emit(watchlist.id)"
+        >
+          <span>
+            @if (watchlist.pinned) {
+              <i class="bi bi-pin-angle-fill me-1" aria-hidden="true"></i>
+            }
+            {{ watchlist.name }}
+            <span class="text-body-secondary small">({{ watchlist.instrumentKeys.length }})</span>
+          </span>
+          <span class="d-flex gap-1">
+            <button
+              type="button"
+              class="btn btn-sm btn-icon border-0"
+              [attr.aria-label]="watchlist.pinned ? 'Unpin watchlist' : 'Pin watchlist'"
+              (click)="$event.stopPropagation(); watchlistPinToggled.emit(watchlist.id)"
+            >
+              <i class="bi bi-pin-angle"></i>
+            </button>
+            @if (watchlist.id !== defaultWatchlistId) {
+              <button
+                type="button"
+                class="btn btn-sm btn-icon border-0"
+                aria-label="Delete watchlist"
+                (click)="$event.stopPropagation(); watchlistDeleted.emit(watchlist.id)"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+    <div class="input-group input-group-sm">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="New watchlist name"
+        aria-label="New watchlist name"
+        [value]="newWatchlistName()"
+        (input)="onNameInput($event)"
+        (keydown.enter)="onCreateWatchlist()"
+      />
+      <button type="button" class="btn btn-outline-secondary" (click)="onCreateWatchlist()">
+        <i class="bi bi-plus-lg"></i>
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h6 class="text-body-secondary text-uppercase small mb-2">Favorites</h6>
+    @if (favoriteInstruments().length === 0) {
+      <app-empty-state icon="bi-star" title="No favorites yet" message="Star an instrument to pin it here." />
+    } @else {
+      <ul class="list-group list-group-flush">
+        @for (instrument of favoriteInstruments(); track instrument.key) {
+          <li class="list-group-item px-1" role="button" tabindex="0" (click)="instrumentSelected.emit(instrument.key)" (keydown.enter)="instrumentSelected.emit(instrument.key)">
+            <i class="bi bi-star-fill text-warning me-1" aria-hidden="true"></i>{{ instrument.tradingSymbol }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section>
+    <h6 class="text-body-secondary text-uppercase small mb-2">Recently Viewed</h6>
+    @if (recentlyViewedInstruments().length === 0) {
+      <app-empty-state icon="bi-clock-history" title="Nothing viewed yet" message="Instruments you open will appear here." />
+    } @else {
+      <ul class="list-group list-group-flush">
+        @for (instrument of recentlyViewedInstruments(); track instrument.key) {
+          <li class="list-group-item px-1" role="button" tabindex="0" (click)="instrumentSelected.emit(instrument.key)" (keydown.enter)="instrumentSelected.emit(instrument.key)">
+            {{ instrument.tradingSymbol }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

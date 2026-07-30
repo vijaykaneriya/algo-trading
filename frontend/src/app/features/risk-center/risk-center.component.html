@@ -1,0 +1,92 @@
+<app-page-container title="Risk Management Center" subtitle="Monitor, configure, and audit the backend's Risk Management Engine — no risk calculations run here.">
+  <app-risk-center-header
+    [lastRefreshedAt]="riskCenterService.lastRefreshedAt()"
+    [loading]="riskCenterService.loading()"
+    [autoPollEnabled]="riskCenterService.autoPollEnabled()"
+    [pollIntervalMs]="riskCenterService.pollIntervalMs()"
+    (refreshClicked)="onRefresh()"
+    (autoPollToggled)="onAutoPollToggled($event)"
+  />
+
+  @if (riskCenterService.error()) {
+    <app-error-state [message]="riskCenterService.error()!" (retry)="onRefresh()" />
+  }
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    @for (tab of tabs; track tab.id) {
+      <li class="nav-item" role="presentation">
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="activeTab() === tab.id"
+          role="tab"
+          [attr.aria-selected]="activeTab() === tab.id"
+          (click)="selectTab(tab.id)"
+        >
+          <i class="bi {{ tab.icon }} me-1"></i>{{ tab.label }}
+        </button>
+      </li>
+    }
+  </ul>
+
+  <div role="tabpanel">
+    @switch (activeTab()) {
+      @case ('overview') {
+        <app-overview-tab
+          [marketOpen]="riskCenterService.status()?.marketOpen ?? null"
+          [withinTradingHours]="riskCenterService.status()?.withinTradingHours ?? null"
+          [riskLevel]="riskCenterService.riskLevel()"
+          [latestRiskScore]="riskCenterService.recentRiskHistory()[0]?.riskScore ?? null"
+          [wallet]="riskCenterService.wallet()"
+          [marginUtilization]="riskCenterService.marginUtilization()"
+          [limits]="riskCenterService.limits()"
+          [config]="riskCenterService.status()?.config ?? null"
+          [exposure]="riskCenterService.exposure()"
+          [violationsRecorded]="riskCenterService.status()?.violationsRecorded ?? null"
+          [lastRefreshedAt]="riskCenterService.lastRefreshedAt()"
+        />
+      }
+      @case ('exposure') {
+        <app-exposure-tab [exposure]="riskCenterService.exposure()" [limits]="riskCenterService.limits()" />
+      }
+      @case ('margin') {
+        <app-margin-tab [wallet]="riskCenterService.wallet()" [marginUtilization]="riskCenterService.marginUtilization()" />
+      }
+      @case ('limits') {
+        <app-limits-tab [limits]="riskCenterService.limits()" [config]="riskCenterService.status()?.config ?? null" />
+      }
+      @case ('violations') {
+        <app-violations-tab
+          [violations]="riskCenterService.filteredViolations()"
+          [filters]="riskCenterService.filters()"
+          [rules]="riskCenterService.distinctViolationRules()"
+          [loading]="riskCenterService.violationsLoading()"
+          (filtersChanged)="onFiltersChanged($event)"
+          (exportClicked)="onExport()"
+          (violationSelected)="onViolationSelected($event)"
+          (retry)="riskCenterService.reloadViolations()"
+        />
+      }
+      @case ('alerts') {
+        <app-alerts-tab />
+      }
+      @case ('configuration') {
+        <app-configuration-tab
+          [config]="riskCenterService.editableConfig()"
+          [loading]="riskCenterService.editableConfigLoading()"
+          (confirmedSave)="onConfigSaveConfirmed($event)"
+        />
+      }
+      @case ('audit') {
+        <app-audit-tab [entries]="riskCenterService.auditEntries()" [loading]="riskCenterService.auditLoading()" />
+      }
+      @case ('logs') {
+        <app-logs-tab />
+      }
+    }
+  </div>
+
+  <app-risk-center-footer [lastRefreshedAt]="riskCenterService.lastRefreshedAt()" [config]="riskCenterService.status()?.config ?? null" />
+</app-page-container>
+
+<app-risk-violation-detail-dialog [violation]="selectedViolation()" (closed)="onViolationDialogClosed()" />

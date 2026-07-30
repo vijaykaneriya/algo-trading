@@ -1,0 +1,19 @@
+// styles/base/_typography.scss — app-wide typographic defaults beyond
+// what Bootstrap's reboot already sets via $font-family-sans-serif /
+// $font-size-base (see themes/_variables.scss).
+
+body {
+  font-feature-settings: 'tnum' 1; // tabular numerals — prices/quantities align in columns
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--bs-font-monospace);
+}
+
+.text-mono {
+  font-family: var(--bs-font-monospace);
+}

@@ -1,0 +1,55 @@
+<ul class="navigation-menu list-unstyled mb-0" [class.navigation-menu--root]="depth() === 0">
+  @for (item of items(); track item.id) {
+    <li class="navigation-menu__item">
+      @if (item.children && item.children.length) {
+        <button
+          type="button"
+          class="navigation-menu__link navigation-menu__link--group"
+          [attr.aria-expanded]="isGroupOpen(item.id)"
+          (click)="toggleGroup(item.id)"
+        >
+          @if (item.icon) {
+            <i class="bi {{ item.icon }} navigation-menu__icon"></i>
+          }
+          @if (!collapsed()) {
+            <span class="navigation-menu__label">{{ item.label }}</span>
+            <i class="bi bi-chevron-down navigation-menu__chevron" [class.navigation-menu__chevron--open]="isGroupOpen(item.id)"></i>
+          }
+        </button>
+
+        @if (isGroupOpen(item.id) && !collapsed()) {
+          <app-navigation-menu [items]="item.children" [depth]="depth() + 1" />
+        }
+      } @else if (item.disabled) {
+        <span class="navigation-menu__link navigation-menu__link--disabled" aria-disabled="true">
+          @if (item.icon) {
+            <i class="bi {{ item.icon }} navigation-menu__icon"></i>
+          }
+          @if (!collapsed()) {
+            <span class="navigation-menu__label">{{ item.label }}</span>
+            @if (item.badge) {
+              <span class="badge text-bg-secondary ms-auto">{{ item.badge }}</span>
+            }
+          }
+        </span>
+      } @else {
+        <a
+          class="navigation-menu__link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: false }"
+        >
+          @if (item.icon) {
+            <i class="bi {{ item.icon }} navigation-menu__icon"></i>
+          }
+          @if (!collapsed()) {
+            <span class="navigation-menu__label">{{ item.label }}</span>
+            @if (item.badge) {
+              <span class="badge text-bg-secondary ms-auto">{{ item.badge }}</span>
+            }
+          }
+        </a>
+      }
+    </li>
+  }
+</ul>

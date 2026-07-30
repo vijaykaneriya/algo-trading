@@ -1,0 +1,35 @@
+# ─── Web Framework ────────────────────────────────────────────────
+fastapi==0.115.14
+uvicorn[standard]==0.35.0
+
+# ─── Configuration & Validation ───────────────────────────────────
+pydantic==2.11.7
+pydantic-settings==2.10.1
+
+# ─── HTTP Client (Dhan REST API calls) ────────────────────────────
+httpx==0.28.1
+
+# ─── WebSocket Client (Dhan Live Market Feed) ─────────────────────
+websockets==16.1
+
+# ─── Logging ──────────────────────────────────────────────────────
+loguru==0.7.3
+
+# ─── Environment ──────────────────────────────────────────────────
+python-dotenv==1.1.1
+
+# ─── Database (PostgreSQL persistence layer) ──────────────────────
+sqlalchemy==2.0.51
+asyncpg==0.31.0
+alembic==1.18.5
+
+# ─── Authentication (Step 15) ──────────────────────────────────────
+pyjwt==2.7.0
+bcrypt==5.0.0
+
+# ─── Testing ────────────────────────────────────────────────────────
+# aiosqlite backs the in-memory SQLite engine tests use (no reachable
+# Postgres in every dev environment — see infrastructure/database/base.py).
+pytest==9.1.1
+pytest-asyncio==1.4.0
+aiosqlite==0.22.1

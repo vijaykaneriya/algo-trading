@@ -1,0 +1,12 @@
+<div class="event-card d-flex align-items-start justify-content-between gap-3 py-2 border-bottom">
+  <div class="min-w-0">
+    <app-status-indicator [tone]="tone()" [label]="action() | humanizeEnum" />
+    @if (entityType()) {
+      <div class="small text-body-secondary text-truncate ms-4 ps-1">{{ entityType() }}</div>
+    }
+  </div>
+  <div class="text-end flex-shrink-0">
+    <div class="small text-body-secondary">{{ actor() }}</div>
+    <div class="small text-body-secondary" [title]="timestamp()">{{ timestamp() | relativeTime }}</div>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<div class="alert alert-secondary small mb-3">
+  <i class="bi bi-info-circle me-1"></i>
+  Showing '{{ strategyName() }}''s <strong>current</strong> state — not a snapshot of its state at the moment this decision was made.
+</div>
+
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="1.5rem" [count]="4" />
+} @else if (strategy(); as s) {
+  <dl class="row mb-0">
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8"><app-strategy-status-badge [status]="s.status" [health]="s.health" /></dd>
+
+    <dt class="col-sm-4">Category</dt>
+    <dd class="col-sm-8">{{ s.category }}</dd>
+
+    <dt class="col-sm-4">Version</dt>
+    <dd class="col-sm-8">{{ s.version }}</dd>
+
+    <dt class="col-sm-4">Owner</dt>
+    <dd class="col-sm-8">{{ s.owner ?? '—' }}</dd>
+
+    <dt class="col-sm-4">Max Positions</dt>
+    <dd class="col-sm-8">{{ s.config.maxPositions }}</dd>
+
+    <dt class="col-sm-4">Max Trades / Day</dt>
+    <dd class="col-sm-8">{{ s.config.maxTradesPerDay }}</dd>
+
+    <dt class="col-sm-4">Execution Mode</dt>
+    <dd class="col-sm-8">{{ s.config.executionMode }}</dd>
+  </dl>
+} @else {
+  <p class="text-body-secondary small mb-0">Could not load current strategy state.</p>
+}

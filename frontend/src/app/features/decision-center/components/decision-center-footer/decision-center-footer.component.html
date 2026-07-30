@@ -1,0 +1,16 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3 pt-3 border-top small text-body-secondary">
+  <div>Last refreshed: {{ lastRefreshedAt() | relativeTime }}</div>
+
+  @if (config(); as cfg) {
+    <div class="d-flex flex-wrap gap-3">
+      <span>Min confidence: {{ cfg.minConfidenceScore | percentageFormat: 0 }}</span>
+      <span>Cooldown: {{ cfg.cooldownSeconds }}s</span>
+      <span>History cap: {{ cfg.historyMaxSize }}</span>
+      <span>Sessions: {{ cfg.allowedSessions.join(', ') || '—' }}</span>
+    </div>
+  }
+
+  <app-button variant="link" size="sm" [loading]="configLoading()" (clicked)="reloadConfigClicked.emit()">
+    Reload config
+  </app-button>
+</div>

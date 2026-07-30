@@ -1,0 +1,81 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="2.25rem" [count]="8" />
+} @else if (failed()) {
+  <app-error-state title="Couldn't load decisions" message="The decision history request failed. Try again." (retry)="retry.emit()" />
+} @else if (decisions().length === 0) {
+  <app-empty-state icon="bi-inbox" title="No decisions yet" message="No decisions have been evaluated since the backend last started." />
+} @else {
+  <div class="table-responsive decision-table__scroll">
+    <table class="table table-sm table-hover mb-0" aria-label="Decision history">
+      <thead>
+        <tr>
+          @for (column of columns(); track column.key) {
+            @if (column.sortable) {
+              <th scope="col" role="button" tabindex="0" (click)="onSort(column.key)" (keydown.enter)="onSort(column.key)">
+                {{ column.label }} <i class="bi" [class]="sortIcon(column.key)"></i>
+              </th>
+            } @else {
+              <th scope="col">{{ column.label }}</th>
+            }
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (decision of pagedDecisions(); track trackByKey($index, decision)) {
+          <tr
+            role="button"
+            tabindex="0"
+            [class.table-active]="selectedKey() === keyOf(decision)"
+            [attr.aria-selected]="selectedKey() === keyOf(decision)"
+            (click)="rowSelected.emit(keyOf(decision))"
+            (keydown.enter)="rowSelected.emit(keyOf(decision))"
+          >
+            @for (column of columns(); track column.key) {
+              @switch (column.key) {
+                @case ('decisionTimestamp') {
+                  <td>{{ decision.decisionTimestamp | relativeTime }}</td>
+                }
+                @case ('instrument') {
+                  <td class="fw-semibold">{{ decision.instrument }}</td>
+                }
+                @case ('underlying') {
+                  <td>{{ decision.underlying }}</td>
+                }
+                @case ('strategyName') {
+                  <td>{{ decision.strategyName }}</td>
+                }
+                @case ('signalDirection') {
+                  <td>{{ decision.signalDirection }}</td>
+                }
+                @case ('status') {
+                  <td><app-decision-status-badge [status]="decision.status" /></td>
+                }
+                @case ('confidenceScore') {
+                  <td><app-confidence-badge [score]="decision.confidenceScore" /></td>
+                }
+                @case ('scannerScore') {
+                  <td>{{ decision.scannerScore !== null ? (decision.scannerScore | percentageFormat: 0) : '—' }}</td>
+                }
+                @case ('contextScore') {
+                  <td>{{ decision.contextScore !== null ? (decision.contextScore | percentageFormat: 0) : '—' }}</td>
+                }
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-2">
+    <app-decision-pagination
+      [pageIndex]="pageIndex()"
+      [totalPages]="totalPages()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [totalCount]="sortedDecisions().length"
+      (pageChanged)="onPageChange($event)"
+      (pageSizeChanged)="onPageSizeChange($event)"
+    />
+  </div>
+}

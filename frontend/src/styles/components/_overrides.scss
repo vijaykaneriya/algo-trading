@@ -1,0 +1,47 @@
+// styles/components/_overrides.scss
+//
+// Small, scoped tweaks to Bootstrap's own component styles — never edits
+// node_modules/bootstrap. One file for now; split into per-component
+// partials (_cards.scss, _buttons.scss, ...) once this grows past a
+// screenful, per this project's SCSS architecture doc.
+
+.card {
+  border-color: var(--app-border-color);
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.35);
+}
+
+// Bootstrap Icons inherit font-size from their container by default —
+// this keeps icon glyphs vertically centered next to text at any size.
+.bi {
+  vertical-align: -0.125em;
+}
+
+// A square, icon-only button — Bootstrap has no built-in variant for
+// this (its buttons all assume text content sizes them). Used by
+// layout/header for the sidebar-toggle/theme-toggle buttons.
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--bs-border-radius);
+
+  &:hover {
+    background-color: var(--bs-secondary-bg);
+  }
+}
+
+// Bootstrap only ships .spinner-border-sm (smaller) — this is the large
+// counterpart shared/components/loading-spinner needs for its 'lg' size.
+.spinner-lg {
+  width: 3rem;
+  height: 3rem;
+  border-width: 0.3em;
+}

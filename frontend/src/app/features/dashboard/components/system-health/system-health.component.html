@@ -1,0 +1,9 @@
+<app-card title="System Health">
+  <div class="row g-2">
+    @for (item of items(); track item.label) {
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <app-health-card [icon]="item.icon" [label]="item.label" [statusLabel]="item.statusLabel" [tone]="item.tone" [infoText]="item.infoText" />
+      </div>
+    }
+  </div>
+</app-card>

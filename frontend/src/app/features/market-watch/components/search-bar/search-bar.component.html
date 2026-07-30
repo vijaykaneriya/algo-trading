@@ -1,0 +1,58 @@
+<div class="search-bar d-flex flex-wrap gap-2 align-items-start position-relative">
+  <div class="position-relative flex-grow-1" style="min-width: 200px">
+    <label for="market-watch-search" class="visually-hidden">Search instruments</label>
+    <div class="input-group input-group-sm">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input
+        id="market-watch-search"
+        type="search"
+        class="form-control"
+        placeholder="Search by symbol…"
+        [value]="queryText()"
+        (input)="onInput($event)"
+        (focus)="suggestionsOpen.set(queryText().trim().length > 0)"
+        (blur)="onBlur()"
+        autocomplete="off"
+      />
+      @if (queryText() || exchange() || optionType()) {
+        <button type="button" class="btn btn-outline-secondary" (click)="clear()" aria-label="Clear search and filters">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      }
+    </div>
+
+    @if (suggestionsOpen() && suggestions().length > 0) {
+      <ul class="list-group position-absolute w-100 shadow-sm" style="z-index: 10;">
+        @for (symbol of suggestions(); track symbol) {
+          <li>
+            <button type="button" class="list-group-item list-group-item-action py-1" (mousedown)="selectSuggestion(symbol)">
+              {{ symbol }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <select class="form-select form-select-sm" style="width: auto" aria-label="Filter by exchange" (change)="onExchangeChange($event)">
+    <option value="">All exchanges</option>
+    @for (option of exchangeOptions(); track option) {
+      <option [value]="option" [selected]="exchange() === option">{{ option }}</option>
+    }
+  </select>
+
+  <select class="form-select form-select-sm" style="width: auto" aria-label="Filter by instrument type" (change)="onOptionTypeChange($event)">
+    <option value="">All types</option>
+    <option value="CE" [selected]="optionType() === 'CE'">CE</option>
+    <option value="PE" [selected]="optionType() === 'PE'">PE</option>
+  </select>
+
+  @if (recentSearches().length > 0) {
+    <div class="d-flex flex-wrap gap-1 align-items-center">
+      <span class="text-body-secondary small">Recent:</span>
+      @for (query of recentSearches(); track query) {
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0" (click)="selectRecentSearch(query)">{{ query }}</button>
+      }
+    </div>
+  }
+</div>

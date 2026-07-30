@@ -1,0 +1,81 @@
+@if (order(); as o) {
+  <div class="modal-backdrop show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-label="Order detail">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ o.symbol }} · {{ o.id }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+        </div>
+
+        <div class="modal-body">
+          <ul class="nav nav-tabs mb-3" role="tablist">
+            @for (tab of tabs; track tab.id) {
+              <li class="nav-item" role="presentation">
+                <button
+                  type="button"
+                  class="nav-link"
+                  [class.active]="activeTab() === tab.id"
+                  role="tab"
+                  [attr.aria-selected]="activeTab() === tab.id"
+                  (click)="selectTab(tab.id)"
+                >
+                  <i class="bi {{ tab.icon }} me-1"></i>{{ tab.label }}
+                </button>
+              </li>
+            }
+          </ul>
+
+          <div role="tabpanel">
+            @switch (activeTab()) {
+              @case ('overview') {
+                <app-overview-tab [order]="o" />
+              }
+              @case ('lifecycle') {
+                <app-lifecycle-tab [order]="o" [enrichment]="enrichment()" [enrichmentLoading]="enrichmentLoading()" />
+              }
+              @case ('broker') {
+                <app-broker-details-tab [order]="o" [brokerMode]="brokerMode()" />
+              }
+              @case ('execution') {
+                <app-execution-tab [enrichment]="enrichment()" [enrichmentLoading]="enrichmentLoading()" (recheckClicked)="recheckClicked.emit()" />
+              }
+              @case ('timeline') {
+                <app-timeline-tab [order]="o" [enrichment]="enrichment()" />
+              }
+              @case ('audit') {
+                <app-audit-tab [entries]="auditEntries()" [loading]="auditLoading()" />
+              }
+              @case ('logs') {
+                <app-logs-tab />
+              }
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          @if (canCancel()) {
+            <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="cancelling()" (click)="onCancelClicked()">
+              <i class="bi bi-x-circle me-1"></i>Cancel Order
+            </button>
+          } @else if (order()?.status; as status) {
+            <span class="small text-body-secondary" title="Cancel requires isCancellable(status) and a resolved trade_id from the Execution tab's enrichment lookup">
+              <i class="bi bi-info-circle me-1"></i>Cancel not available for this order
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [visible]="cancelConfirmVisible()"
+    title="Cancel this order?"
+    [message]="cancelMessage()"
+    confirmText="Cancel Order"
+    cancelText="Keep Order"
+    [danger]="true"
+    (confirmed)="onCancelConfirmed()"
+    (cancelled)="onCancelCancelled()"
+  />
+}

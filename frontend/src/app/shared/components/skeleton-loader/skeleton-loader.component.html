@@ -1,0 +1,9 @@
+@for (item of items(); track $index) {
+  <span
+    class="skeleton-loader mb-1 d-block"
+    [ngClass]="'skeleton-loader--' + shape()"
+    [style.width]="width()"
+    [style.height]="resolvedHeight()"
+    aria-hidden="true"
+  ></span>
+}

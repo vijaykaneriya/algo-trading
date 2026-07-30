@@ -1,0 +1,33 @@
+<div class="dashboard-toolbar d-flex flex-wrap align-items-center gap-3 mb-3" role="toolbar" aria-label="Dashboard controls">
+  <app-button variant="outline-primary" size="sm" [loading]="loading()" (clicked)="refreshClicked.emit()">
+    <i class="bi bi-arrow-clockwise me-1"></i>
+    Refresh
+  </app-button>
+
+  <div class="form-check form-switch mb-0">
+    <input
+      id="auto-refresh-toggle"
+      class="form-check-input"
+      type="checkbox"
+      role="switch"
+      [checked]="autoRefreshEnabled()"
+      (change)="autoRefreshToggled.emit(!autoRefreshEnabled())"
+    />
+    <label class="form-check-label small" for="auto-refresh-toggle">Auto-refresh</label>
+  </div>
+
+  @if (autoRefreshEnabled()) {
+    <select
+      class="form-select form-select-sm w-auto"
+      aria-label="Auto-refresh interval"
+      [value]="refreshIntervalMs()"
+      (change)="onIntervalChange($event)"
+    >
+      @for (option of intervalOptions; track option.valueMs) {
+        <option [value]="option.valueMs">Every {{ option.label }}</option>
+      }
+    </select>
+  }
+
+  <app-refresh-indicator class="ms-auto" [loading]="loading()" [lastRefreshedAt]="lastRefreshedAt()" />
+</div>

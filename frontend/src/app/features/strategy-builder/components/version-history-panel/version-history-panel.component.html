@@ -1,0 +1,87 @@
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <h6 class="mb-0 d-flex align-items-center gap-1">
+    Version History
+    <app-info-icon text="Every Publish or Create Version snapshots the current definition. Restore loads a version as a new Draft (moves this strategy back to Draft); Rollback overwrites the definition but keeps the current Published/Paper Trading status. Both discard unsaved edits." />
+  </h6>
+  <app-button variant="outline-primary" size="sm" [loading]="busy()" (clicked)="createVersionClicked.emit()">
+    <i class="bi bi-camera me-1"></i>Create Version
+  </app-button>
+</div>
+
+@if (loading()) {
+  <p class="small text-body-secondary mb-0">Loading…</p>
+} @else if (versions().length === 0) {
+  <app-empty-state icon="bi-clock-history" title="No versions yet" message="Publish or Create Version to snapshot the current definition." />
+} @else {
+  <p class="small text-body-secondary">Select two versions to compare.</p>
+  <div class="table-responsive mb-3">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          <th scope="col">Version</th>
+          <th scope="col">Status</th>
+          <th scope="col">Note</th>
+          <th scope="col">By</th>
+          <th scope="col">When</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (version of versions(); track version.id) {
+          <tr>
+            <td>
+              <input type="checkbox" class="form-check-input" [checked]="isSelectedForCompare(version.version)" (change)="toggleCompare(version.version)" [attr.aria-label]="'Select version ' + version.version + ' to compare'" />
+            </td>
+            <td class="fw-semibold">{{ version.version }}</td>
+            <td>{{ version.builderStatusAtSnapshot }}</td>
+            <td>{{ version.changeNote ?? '—' }}</td>
+            <td>{{ version.createdBy ?? '—' }}</td>
+            <td>{{ version.createdAt | relativeTime }}</td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" title="Restore as Draft" [disabled]="busy()" (click)="onRestoreClicked(version.version)">
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" title="Rollback (keep current status)" [disabled]="busy()" (click)="onRollbackClicked(version.version)">
+                  <i class="bi bi-skip-backward"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (diffEntries(); as entries) {
+    <div class="card">
+      <div class="card-header small">Comparing {{ compareSelection()[0] }} → {{ compareSelection()[1] }}</div>
+      <div class="card-body">
+        @if (entries.length === 0) {
+          <p class="small text-body-secondary mb-0">No rule-block differences between these two versions.</p>
+        } @else {
+          <ul class="small mb-0">
+            @for (entry of entries; track entry.section + entry.description) {
+              <li><span class="text-body-secondary">{{ entry.section }}:</span> {{ entry.description }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+}
+
+<app-confirm-dialog
+  [visible]="!!pendingAction()"
+  [title]="pendingAction()?.kind === 'restore' ? 'Restore this version?' : 'Rollback to this version?'"
+  [message]="
+    pendingAction()?.kind === 'restore'
+      ? 'Overwrites the current in-progress definition with version ' + pendingAction()?.version + ' and moves this strategy back to Draft. Unsaved edits are lost.'
+      : 'Overwrites the current definition with version ' + pendingAction()?.version + ' and keeps the current Published/Paper Trading status. Unsaved edits are lost.'
+  "
+  confirmText="Confirm"
+  [danger]="true"
+  (confirmed)="onConfirmed()"
+  (cancelled)="onCancelled()"
+/>

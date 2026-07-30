@@ -1,0 +1,40 @@
+// styles/base/_reset.scss — the small set of base-element tweaks
+// Bootstrap's own reboot doesn't already cover. Bootstrap's reboot.scss
+// (pulled in via the main `bootstrap` import) is the real reset; this
+// file only adds app-specific baseline behavior.
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background-color: var(--bs-primary);
+  color: var(--bs-white);
+}
+
+// Smooth light/dark theme switching (ThemeService flips
+// [data-bs-theme] instantly; this is what makes the color change fade
+// instead of snapping). Scoped to color-scheme properties only — never
+// `all`, which would make hover/focus states feel laggy — and skipped
+// entirely under prefers-reduced-motion.
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .card,
+  .app-shell__header,
+  .app-shell__sidebar,
+  .app-shell__footer {
+    transition:
+      background-color 0.2s ease-in-out,
+      color 0.2s ease-in-out,
+      border-color 0.2s ease-in-out;
+  }
+}

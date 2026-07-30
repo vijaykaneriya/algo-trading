@@ -1,0 +1,12 @@
+<footer
+  class="app-shell__footer d-flex align-items-center justify-content-between px-3 small text-body-secondary border-top gap-2 overflow-hidden"
+  style="background-color: var(--app-surface-bg);"
+>
+  <span class="d-none d-md-inline text-truncate">&copy; {{ currentYear }} {{ version.name }}</span>
+
+  <div class="d-flex align-items-center gap-3 text-truncate">
+    <app-status-indicator tone="neutral" label="Backend: Not connected" />
+    <span class="d-none d-lg-inline">Build: {{ config.config.buildTimestamp ?? 'dev' }}</span>
+    <span class="d-none d-sm-inline">v{{ version.version }} &middot; {{ version.environmentLabel }}</span>
+  </div>
+</footer>

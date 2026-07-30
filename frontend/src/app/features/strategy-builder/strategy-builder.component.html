@@ -1,0 +1,76 @@
+<app-page-container title="Strategy Builder" subtitle="Create, edit, version, and deploy strategies as composed rule blocks — an editor and deployment tool, never a trading engine.">
+  @if (service.selectedStrategy(); as strategy) {
+    <app-strategy-editor
+      [strategy]="strategy"
+      [definition]="service.selectedDefinition()!"
+      [underlyings]="service.underlyings()"
+      [saving]="saving()"
+      [validation]="service.validation()"
+      [validating]="service.validating()"
+      [deploymentBusy]="deploymentBusy()"
+      [versions]="versions()"
+      [versionsLoading]="versionsLoading()"
+      [versionsBusy]="versionsBusy()"
+      (backClicked)="onBackToList()"
+      (saveClicked)="onSaveDefinition($event)"
+      (tabActivated)="onTabActivated($event)"
+      (validateClicked)="onValidateClicked()"
+      (markReadyClicked)="onMarkReadyClicked()"
+      (publishClicked)="onPublishClicked($event)"
+      (deployClicked)="onDeployClicked()"
+      (pauseClicked)="onPauseClicked()"
+      (resumeClicked)="onResumeClicked()"
+      (archiveClicked)="onArchiveClicked()"
+      (createVersionClicked)="onCreateVersionClicked()"
+      (restoreClicked)="onRestoreClicked($event)"
+      (rollbackClicked)="onRollbackClicked($event)"
+    />
+  } @else {
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <button type="button" class="btn btn-outline-secondary btn-sm me-2" (click)="onRefresh()">
+          <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+        <span class="small text-body-secondary">{{ service.strategies().length }} strategies</span>
+      </div>
+      <app-button variant="primary" size="sm" (clicked)="onCreateClicked()">
+        <i class="bi bi-plus-lg me-1"></i>Create Strategy
+      </app-button>
+    </div>
+
+    <app-strategy-list
+      [strategies]="service.strategies()"
+      [loading]="service.loading()"
+      [failed]="!!service.error()"
+      (opened)="onOpen($event)"
+      (cloneClicked)="onCloneClicked($event)"
+      (deleteClicked)="onDeleteClicked($event)"
+      (retry)="onRefresh()"
+    />
+  }
+</app-page-container>
+
+<app-create-strategy-dialog
+  [visible]="createDialogVisible()"
+  [submitting]="creating()"
+  (created)="onCreateSubmitted($event)"
+  (cancelled)="onCreateCancelled()"
+/>
+
+<app-clone-strategy-dialog
+  [visible]="!!cloneDialogSource()"
+  [sourceName]="cloneDialogSource()"
+  [submitting]="cloning()"
+  (cloned)="onCloneSubmitted($event)"
+  (cancelled)="onCloneCancelled()"
+/>
+
+<app-confirm-dialog
+  [visible]="!!deleteTarget()"
+  title="Delete this strategy?"
+  [message]="deleteMessage()"
+  confirmText="Delete"
+  [danger]="true"
+  (confirmed)="onDeleteConfirmed()"
+  (cancelled)="onDeleteCancelled()"
+/>

@@ -1,0 +1,12 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3 pt-3 border-top small text-body-secondary">
+  <div>Last refreshed: {{ lastRefreshedAt() | relativeTime }}</div>
+
+  @if (brokerMode(); as mode) {
+    <div class="d-flex flex-wrap gap-3">
+      <span>Broker Mode: {{ mode.mode }}</span>
+      <span>Connectivity: {{ mode.is_active ? 'Active' : 'Inactive' }}</span>
+    </div>
+  }
+
+  <div>Polling every {{ pollIntervalMs() / 1000 }}s</div>
+</div>

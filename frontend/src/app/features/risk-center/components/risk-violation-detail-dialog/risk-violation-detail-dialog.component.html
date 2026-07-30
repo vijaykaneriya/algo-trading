@@ -1,0 +1,47 @@
+@if (violation(); as v) {
+  <div class="modal-backdrop show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-label="Violation detail">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ v.rule ?? 'Violation' }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" (click)="closed.emit()"></button>
+        </div>
+        <div class="modal-body">
+          <dl class="row mb-3">
+            <dt class="col-sm-4">Status</dt>
+            <dd class="col-sm-8"><app-risk-decision-badge [status]="v.status" /></dd>
+
+            <dt class="col-sm-4">Reason</dt>
+            <dd class="col-sm-8">{{ v.reason ?? '—' }}</dd>
+
+            <dt class="col-sm-4">Risk Score</dt>
+            <dd class="col-sm-8">{{ v.riskScore | percentageFormat: 0 }}</dd>
+
+            <dt class="col-sm-4">Timestamp</dt>
+            <dd class="col-sm-8">{{ v.timestamp | relativeTime }}</dd>
+          </dl>
+
+          <h6>Rule Results</h6>
+          <ul class="mb-0">
+            @for (rule of v.ruleResults; track rule.rule) {
+              <li>
+                <i
+                  class="bi"
+                  [class.bi-check-circle-fill]="rule.allowed"
+                  [class.text-success]="rule.allowed"
+                  [class.bi-x-circle-fill]="!rule.allowed"
+                  [class.text-danger]="!rule.allowed"
+                ></i>
+                {{ rule.rule }}@if (rule.reason) { — {{ rule.reason }} }
+              </li>
+            }
+            @empty {
+              <li class="text-body-secondary">No per-rule breakdown available.</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+}

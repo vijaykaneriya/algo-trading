@@ -1,0 +1,49 @@
+<h6 class="d-flex align-items-center gap-1">
+  Deployment
+  <app-info-icon text="Buttons follow the strategy's builder status — Mark Ready needs Validated, Publish needs Validated/Ready/Published, Deploy to Paper needs Published, Pause needs Paper Trading, Resume needs Paused. A greyed-out button means the current status doesn't allow that action yet." />
+</h6>
+
+@if (!strategy().isRegistered && strategy().builderStatus !== 'DRAFT' && strategy().builderStatus !== 'VALIDATED' && strategy().builderStatus !== 'READY') {
+  <div class="alert alert-warning small" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    Not registered as a backend strategy class — deploying will change status but won't generate real signals yet.
+  </div>
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <app-button variant="outline-primary" size="sm" [disabled]="!canMarkReady() || busy()" (clicked)="markReadyClicked.emit()">
+    Mark Ready
+  </app-button>
+  <app-info-icon text="Manually confirms a Validated strategy is ready to publish. Only enabled when builder status is Validated." />
+  <app-button variant="success" size="sm" [disabled]="!canDeploy() || busy()" (clicked)="onDeployClicked()">
+    <i class="bi bi-rocket-takeoff me-1"></i>Deploy to Paper
+  </app-button>
+  <app-info-icon text="Starts running this strategy in Paper Trading — real signals if a matching backend class is registered. Only enabled when builder status is Published; deploy fails if Market Selection has no symbol set." />
+  <app-button variant="outline-secondary" size="sm" [disabled]="!canPause() || busy()" (clicked)="pauseClicked.emit()"> Pause </app-button>
+  <app-info-icon text="Pauses a running Paper Trading strategy without undeploying it. Only enabled while it's currently Paper Trading." />
+  <app-button variant="outline-secondary" size="sm" [disabled]="!canResume() || busy()" (clicked)="resumeClicked.emit()"> Resume </app-button>
+  <app-info-icon text="Resumes a paused strategy back into Paper Trading. Only enabled while it's Paused." />
+  <app-button variant="danger" size="sm" [disabled]="!canArchive() || busy()" (clicked)="onArchiveClicked()"> Archive </app-button>
+  <app-info-icon text="Archives this strategy, disabling it first if currently running or paused. Reversible by editing and republishing." />
+</div>
+
+<div class="input-group input-group-sm mb-2" style="max-width: 28rem">
+  <input type="text" class="form-control" placeholder="Change note (optional)" [formControl]="changeNote" aria-label="Change note" />
+  <app-button variant="primary" size="sm" [disabled]="!canPublish() || busy()" (clicked)="onPublish()">
+    <i class="bi bi-cloud-upload me-1"></i>Publish
+  </app-button>
+</div>
+<p class="small text-body-secondary mb-0 d-flex align-items-center gap-1">
+  Publish creates a new version snapshot and bumps the version number.
+  <app-info-icon text="The change note is optional free text stored on the version snapshot for your own reference — it isn't validated or shown anywhere else." />
+</p>
+
+<app-confirm-dialog
+  [visible]="!!pendingAction()"
+  [title]="confirmTitle()"
+  [message]="confirmMessage()"
+  [confirmText]="pendingAction() === 'deploy' ? 'Deploy' : 'Archive'"
+  [danger]="pendingAction() === 'archive'"
+  (confirmed)="onConfirmed()"
+  (cancelled)="onCancelled()"
+/>

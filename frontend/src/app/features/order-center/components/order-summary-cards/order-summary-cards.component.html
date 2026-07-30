@@ -1,0 +1,109 @@
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
+  <div class="col">
+    <app-order-summary-card
+      icon="bi-calendar-day"
+      label="Today's Orders"
+      state="real-derived"
+      [value]="todaysOrdersCount()"
+      note="Since last restart, last {{ orders().length }} shown"
+    />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card icon="bi-hourglass" label="Pending" state="real" [value]="pendingCount()" />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card icon="bi-check2" label="Accepted" state="real" [value]="acceptedCount()" note="Includes legacy 'OPEN' synonym" />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card
+      icon="bi-stack"
+      label="Queued"
+      state="unavailable"
+      unavailableReason="No QUEUED value exists in OrderStatus — only 10 real statuses, none of them Queued."
+    />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card icon="bi-send" label="Submitted" state="real" [value]="submittedCount()" />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card icon="bi-pie-chart" label="Partially Filled" state="real" [value]="partiallyFilledCount()" />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card icon="bi-check-circle" label="Filled" state="real" [value]="filledCount()" />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card icon="bi-x-circle" label="Cancelled" state="real" [value]="cancelledCount()" />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card icon="bi-exclamation-circle" label="Rejected" state="real" [value]="rejectedCount()" note="Broker rejections only — Failed/Timeout not folded in" />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card
+      icon="bi-calendar-x"
+      label="Expired"
+      state="unavailable"
+      unavailableReason="No EXPIRED value exists in OrderStatus."
+    />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card
+      icon="bi-stopwatch"
+      label="Avg. Execution Time"
+      state="real-derived"
+      format="duration"
+      [value]="avgExecutionTimeSeconds()"
+      note="Last tracked executions, in-memory, resets on backend restart"
+    />
+  </div>
+
+  <div class="col">
+    <app-order-summary-card
+      icon="bi-lightning"
+      label="Avg. Fill Time"
+      state="real-derived"
+      format="duration"
+      [value]="avgFillTimeSeconds()"
+      note="Time from acceptance to completion"
+    />
+  </div>
+
+  <div class="col">
+    <app-card>
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div class="min-w-0">
+          <div class="small text-body-secondary text-truncate">Broker Connectivity</div>
+          @if (brokerMode(); as mode) {
+            <div class="fs-4 fw-semibold text-truncate">{{ mode.is_active ? 'Active' : 'Inactive' }}</div>
+            <div class="small text-body-secondary">Mode: {{ mode.mode }}</div>
+          } @else {
+            <div class="fs-4 fw-semibold text-truncate">—</div>
+          }
+        </div>
+        <i class="bi bi-hdd-network fs-3 text-body-secondary flex-shrink-0" aria-hidden="true"></i>
+      </div>
+    </app-card>
+  </div>
+
+  <div class="col">
+    <app-card>
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div class="min-w-0">
+          <div class="small text-body-secondary text-truncate">Last Updated</div>
+          <div class="fs-4 fw-semibold text-truncate">{{ lastRefreshedAt() | relativeTime }}</div>
+          <div class="small text-body-secondary">Client bookkeeping fact, not a backend field</div>
+        </div>
+        <i class="bi bi-clock-history fs-3 text-body-secondary flex-shrink-0" aria-hidden="true"></i>
+      </div>
+    </app-card>
+  </div>
+</div>

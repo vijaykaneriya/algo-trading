@@ -1,0 +1,70 @@
+@if (loading()) {
+  <app-skeleton-loader shape="rect" height="48px" [count]="5" />
+} @else if (strategies().length === 0) {
+  <app-empty-state icon="bi-diagram-3" title="No strategies match your filters" message="Try adjusting search, category, status, or health filters." />
+} @else {
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0" aria-label="Strategies">
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          <th scope="col">Name</th>
+          <th scope="col">Category</th>
+          <th scope="col">Version</th>
+          <th scope="col">Status / Health</th>
+          <th scope="col">Priority</th>
+          <th scope="col">Execution Mode</th>
+          <th scope="col">Updated</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (strategy of strategies(); track trackByName($index, strategy)) {
+          <tr [class.table-active]="selectedName() === strategy.name" (click)="rowSelected.emit(strategy.name)" style="cursor: pointer;">
+            <td (click)="$event.stopPropagation(); favoriteToggled.emit(strategy.name)">
+              <i class="bi" [class.bi-star-fill]="favoriteNames().has(strategy.name)" [class.text-warning]="favoriteNames().has(strategy.name)" [class.bi-star]="!favoriteNames().has(strategy.name)"></i>
+            </td>
+            <td>
+              <div class="fw-semibold">{{ strategy.name }}</div>
+              @if (strategy.description) {
+                <div class="text-body-secondary small text-truncate" style="max-width: 220px;">{{ strategy.description }}</div>
+              }
+            </td>
+            <td>{{ strategy.category }}</td>
+            <td>{{ strategy.version }}</td>
+            <td>
+              <app-strategy-status-badge [status]="strategy.status" [health]="strategy.health" />
+            </td>
+            <td>{{ strategy.config.priority }}</td>
+            <td>{{ strategy.config.executionMode }}</td>
+            <td>{{ strategy.updatedAt | relativeTime }}</td>
+            <td (click)="$event.stopPropagation()">
+              <div class="d-flex gap-1">
+                @if (strategy.status === 'DISABLED' || strategy.status === 'INITIALIZING' || strategy.status === 'WAITING') {
+                  <app-button variant="success" size="sm" [loading]="isPending(strategy.name, 'enable')" (clicked)="enableClicked.emit(strategy.name)">
+                    <i class="bi bi-play-fill"></i>
+                  </app-button>
+                }
+                @if (strategy.status === 'RUNNING' || strategy.status === 'WAITING') {
+                  <app-button variant="warning" size="sm" [loading]="isPending(strategy.name, 'pause')" (clicked)="pauseClicked.emit(strategy.name)">
+                    <i class="bi bi-pause-fill"></i>
+                  </app-button>
+                }
+                @if (strategy.status === 'PAUSED') {
+                  <app-button variant="outline-primary" size="sm" [loading]="isPending(strategy.name, 'resume')" (clicked)="resumeClicked.emit(strategy.name)">
+                    <i class="bi bi-play-circle"></i>
+                  </app-button>
+                }
+                @if (strategy.status !== 'DISABLED') {
+                  <app-button variant="outline-secondary" size="sm" [loading]="isPending(strategy.name, 'disable')" (clicked)="disableClicked.emit(strategy.name)">
+                    <i class="bi bi-slash-circle"></i>
+                  </app-button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
